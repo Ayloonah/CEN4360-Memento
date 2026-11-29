@@ -125,6 +125,9 @@
     <string name="error_album_name_required">Please give your album a name.</string>
     <string name="button_create">Create</string>
     <string name="dialog_album_created">Album created</string>
+    <string name="error_album_name_taken">An album with that name already exists.</string>
+    <string name="toast_album_created">Album created</string>
+    <string name="toast_album_save_failed">Couldn\'t save album</string>
 
     <!-- Menu items -->
     <string name="menu_album_edit">Edit album name</string>

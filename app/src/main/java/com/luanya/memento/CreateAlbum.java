@@ -8,25 +8,31 @@ import android.text.TextWatcher;
 import android.view.*;
 import android.widget.EditText;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
-import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.luanya.memento.data.MementoDatabase;
 import com.luanya.memento.ui.components.MementoToolbar;
 
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.*;
 
-// create an album screen (mem-97 / design page 11)
-// just the ui for now so nothing actually gets stored
-// real saving comes later in mem-73
+// create an album screen (design page 11)
+// saves the album to room plus a link for each picked vignette
 public class CreateAlbum extends Fragment {
 
     // how many vignettes show before browse all
     private static final int PREVIEW_COUNT = 5;
+
+    // new albums cycle through the same colors as the sample albums
+    private static final String[] ALBUM_COLORS = {"#5BC8AF", "#6C91BF", "#A14EBF",
+            "#E8A23D", "#D9645A", "#7FB069", "#B08968", "#F2C14E"};
 
     private MementoToolbar tb;
     private EditText nameInput;
@@ -57,8 +63,7 @@ public class CreateAlbum extends Fragment {
         tb.setToolbarLeftButtonOnClick(view -> goBack());
 
         // load the vignettes and show the first few
-        // sample data for now and real user data comes later in mem-73
-        List<Vignette> all = ReadSampleData.getVignettesData(inflatedView.getContext());
+        List<Vignette> all = MementoDatabase.getInstance(inflatedView.getContext()).vignetteDAO().getAll();
         List<Vignette> preview = new ArrayList<>(all.subList(0, Math.min(PREVIEW_COUNT, all.size())));
         adapter = new ChooseVignetteAdapter(preview);
         rv.setAdapter(adapter);
@@ -89,7 +94,7 @@ public class CreateAlbum extends Fragment {
 
             @Override
             public void afterTextChanged(Editable s) {
-                if (s.toString().trim().length() > 0) {
+                if (!s.toString().trim().isEmpty()) {
                     hideNameError();
                 }
             }
@@ -102,28 +107,46 @@ public class CreateAlbum extends Fragment {
         return inflatedView;
     }
 
-    // make sure there's a name and then "create" it and show what got made
+    // check the name and then save the album and its vignettes to room
     private void create(Context context) {
         String name = nameInput.getText().toString().trim();
         if (name.isEmpty()) {
-            showNameError();
+            showNameError(R.string.error_album_name_required);
             return;
         }
 
-        String summary = "Name: " + name
-                + "\nVignettes: " + adapter.getSelectedCount()
-                + "\n\nSample save only. Nothing is stored yet.";
+        try {
+            MementoDatabase db = MementoDatabase.getInstance(context);
 
-        new AlertDialog.Builder(context)
-                .setTitle(R.string.dialog_album_created)
-                .setMessage(summary)
-                .setPositiveButton(R.string.button_done, (dialog, which) -> goBack())
-                .setCancelable(false)
-                .show();
+            // no two albums with the same name (ignores upper/lower case)
+            if (db.albumDAO().countByName(name) > 0) {
+                showNameError(R.string.error_album_name_taken);
+                return;
+            }
+
+            // id is 0 so room makes a new one
+            String color = ALBUM_COLORS[db.albumDAO().getAll().size() % ALBUM_COLORS.length];
+            String createdAt = LocalDateTime.now().withNano(0).format(DateTimeFormatter.ISO_LOCAL_DATE_TIME);
+            Album album = new Album(0, name, createdAt, false, color);
+
+            // save the album and link the picked vignettes all at once
+            db.runInTransaction(() -> {
+                int newId = (int) db.albumDAO().insert(album);
+                for (int vignetteId : adapter.getSelectedIds()) {
+                    db.albumVignetteDAO().addToAlbum(newId, vignetteId);
+                }
+            });
+
+            Toast.makeText(context, R.string.toast_album_created, Toast.LENGTH_SHORT).show();
+            goBack();
+        } catch (RuntimeException e) {
+            Toast.makeText(context, R.string.toast_album_save_failed, Toast.LENGTH_LONG).show();
+        }
     }
 
-    // red outline and message under the name
-    private void showNameError() {
+    // red outline and message under the name (empty or already used)
+    private void showNameError(int message) {
+        nameError.setText(message);
         nameError.setVisibility(View.VISIBLE);
         setBackgroundKeepPadding(nameInput, R.drawable.input_background_error);
         nameInput.requestFocus();

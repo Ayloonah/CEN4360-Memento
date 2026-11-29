@@ -91,4 +91,9 @@ public class ChooseVignetteAdapter extends RecyclerView.Adapter<ChooseVignetteAd
     public int getSelectedCount() {
         return selected.size();
     }
+
+    // ids of the picked vignettes (for saving the album's links)
+    public List<Integer> getSelectedIds() {
+        return new ArrayList<>(selected);
+    }
 }
