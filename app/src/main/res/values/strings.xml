@@ -113,6 +113,9 @@
     <string name="toast_vignette_saved">Vignette saved</string>
     <string name="toast_vignette_save_failed">Couldn\'t save your vignette. Please try again.</string>
     <string name="error_temp_range">Temperature has to be between -60°F and 140°F.</string>
+    <string name="toolbar_edit_vignette">Edit Vignette</string>
+    <string name="toast_vignette_updated">Vignette updated</string>
+    <string name="toast_vignette_missing">Vignette not found</string>
 
     <!-- Create Album -->
     <string name="fields_album_name">Album Name *</string>

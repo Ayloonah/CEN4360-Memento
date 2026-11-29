@@ -27,6 +27,7 @@ import java.util.*;
 
 // create a vignette screen (design page 9)
 // saves to room as a new vignette (and adds it to the album if opened from one)
+// also edits an existing vignette when opened with editInstance(id)
 public class CreateVignette extends Fragment {
 
     // keys for prefilling from a candidate
@@ -39,6 +40,9 @@ public class CreateVignette extends Fragment {
     // keys for when this gets opened from an album page
     private static final String ARG_IS_IN_ALBUM = "isInAlbum";
     private static final String ARG_ALBUM_ID = "albumID";
+
+    // key for when this gets opened to edit a vignette
+    private static final String ARG_EDIT_ID = "editID";
 
     // sample pic from assets until we have a camera
     private static final String SAMPLE_PHOTO = "lake_eola.jpg";
@@ -65,9 +69,11 @@ public class CreateVignette extends Fragment {
     private String selectedWeather = null;
     private int selectedTemp = 0;
     private int selectedMood = 0; // 0 means no mood picked and 1-5 matches the adapter
-    private boolean hasPhoto = false;
+    private String photoPath = null; // null means no photo
     private boolean isInAlbum = false;
     private int albumID = -1; // -1 when it's not in an album
+    private int editID = -1; // -1 when making a new vignette
+    private Vignette editing = null; // the vignette being edited (null when making a new one)
 
     public CreateVignette() {
         // android needs an empty constructor
@@ -79,6 +85,15 @@ public class CreateVignette extends Fragment {
         Bundle args = new Bundle();
         args.putBoolean(ARG_IS_IN_ALBUM, isInAlbum);
         args.putInt(ARG_ALBUM_ID, albumID);
+        fragment.setArguments(args);
+        return fragment;
+    }
+
+    // opened to edit an existing vignette (fills the form in and saves with update)
+    public static CreateVignette editInstance(int vignetteID) {
+        CreateVignette fragment = new CreateVignette();
+        Bundle args = new Bundle();
+        args.putInt(ARG_EDIT_ID, vignetteID);
         fragment.setArguments(args);
         return fragment;
     }
@@ -102,6 +117,7 @@ public class CreateVignette extends Fragment {
         if (getArguments() != null) {
             isInAlbum = getArguments().getBoolean(ARG_IS_IN_ALBUM);
             albumID = getArguments().getInt(ARG_ALBUM_ID, -1);
+            editID = getArguments().getInt(ARG_EDIT_ID, -1);
         }
     }
 
@@ -166,6 +182,7 @@ public class CreateVignette extends Fragment {
         });
 
         applyCandidateArguments();
+        applyEditVignette(inflatedView.getContext());
         updateDateTimeField();
 
         return inflatedView;
@@ -195,6 +212,36 @@ public class CreateVignette extends Fragment {
 
         // the rest is filled in so jump to the title
         titleInput.requestFocus();
+    }
+
+    // fill the form in from the vignette being edited
+    private void applyEditVignette(Context context) {
+        if (editID == -1) {
+            return;
+        }
+
+        editing = MementoDatabase.getInstance(context).vignetteDAO().getById(editID);
+
+        // it was deleted somewhere else so there's nothing to edit
+        if (editing == null) {
+            Toast.makeText(context, R.string.toast_vignette_missing, Toast.LENGTH_LONG).show();
+            goBack();
+            return;
+        }
+
+        tb.setToolbarTitle(getString(R.string.toolbar_edit_vignette));
+
+        titleInput.setText(editing.getTitle());
+        locationInput.setText(editing.getLocation());
+        journalInput.setText(editing.getJournalEntry());
+        selectedDateTime = LocalDateTime.parse(editing.getDate(), DateTimeFormatter.ISO_LOCAL_DATE_TIME);
+
+        if (!editing.getWeather().isEmpty()) {
+            setWeather(editing.getWeather(), editing.getTemp());
+        }
+
+        selectMood(editing.getMood());
+        setPhoto(context, editing.getImagePath());
     }
 
     // date picker first and then the time picker
@@ -265,10 +312,19 @@ public class CreateVignette extends Fragment {
 
     // add or remove the sample pic (no camera yet)
     private void togglePhoto(Context context) {
-        Bitmap photo = hasPhoto ? null : ReadSampleData.loadImage(context, SAMPLE_PHOTO);
-        hasPhoto = photo != null;
+        if (photoPath == null) {
+            setPhoto(context, SAMPLE_PHOTO);
+        } else {
+            setPhoto(context, null);
+        }
+    }
 
-        if (hasPhoto) {
+    // show a photo in the photo box (null clears it)
+    private void setPhoto(Context context, String path) {
+        Bitmap photo = ReadSampleData.loadImage(context, path);
+        photoPath = photo == null ? null : path;
+
+        if (photo != null) {
             photoIcon.setScaleType(ImageView.ScaleType.CENTER_CROP);
             photoIcon.setImageBitmap(photo);
             photoLabel.setText(R.string.label_photo_added);
@@ -293,21 +349,30 @@ public class CreateVignette extends Fragment {
             return;
         }
 
-        // id is 0 so room makes a new one
+        // id is 0 for a new one so room makes it (or the same id when editing)
         Vignette vignette = new Vignette(
-                0,
+                editing == null ? 0 : editing.getId(),
                 title,
                 selectedDateTime.format(DateTimeFormatter.ISO_LOCAL_DATE_TIME),
                 locationInput.getText().toString().trim(),
                 selectedWeather == null ? "" : selectedWeather,
                 selectedWeather == null ? 0 : selectedTemp,
                 journalInput.getText().toString().trim(),
-                false,
+                editing != null && editing.getIsFavorite(),
                 selectedMood,
-                hasPhoto ? SAMPLE_PHOTO : null);
+                photoPath);
 
         try {
             MementoDatabase db = MementoDatabase.getInstance(context);
+
+            // editing just updates the existing vignette
+            if (editing != null) {
+                db.vignetteDAO().update(vignette);
+                Toast.makeText(context, R.string.toast_vignette_updated, Toast.LENGTH_SHORT).show();
+                goBack();
+                return;
+            }
+
             int newId = (int) db.vignetteDAO().insert(vignette);
 
             // opened from an album so put it in that album too
