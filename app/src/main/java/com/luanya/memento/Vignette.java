@@ -1,10 +1,15 @@
 package com.luanya.memento;
 
+import androidx.room.Entity;
+import androidx.room.PrimaryKey;
+
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeFormatterBuilder;
 
+@Entity(tableName = "vignettes")
 public class Vignette {
+    @PrimaryKey(autoGenerate = true)
     private int id;
     private String title;
     private String date;
@@ -17,19 +22,19 @@ public class Vignette {
     private String imagePath;
 
     // Constructor
-    public Vignette (int id, String ttl, String dt, String loc,
-                    String wthr, int tmp, String jrnl,
-                    boolean fave, int md, String img) {
+    public Vignette (int id, String title, String date, String location,
+                    String weather, int temp, String journalEntry,
+                    boolean isFavorite, int mood, String imagePath) {
         this.id = id;
-        title = ttl;
-        date = dt;
-        location = loc;
-        weather = wthr;
-        temp = tmp;
-        journalEntry = jrnl;
-        isFavorite = fave;
-        mood = md;
-        imagePath = img;
+        this.title = title;
+        this.date = date;
+        this.location = location;
+        this.weather = weather;
+        this.temp = temp;
+        this.journalEntry = journalEntry;
+        this.isFavorite = isFavorite;
+        this.mood = mood;
+        this.imagePath = imagePath;
     }
 
     // Getter methods

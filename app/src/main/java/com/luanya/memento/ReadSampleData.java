@@ -5,6 +5,8 @@ import android.content.res.*;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 
+import com.luanya.memento.data.AlbumVignette;
+
 import java.io.*;
 import java.util.*;
 import org.json.*;
@@ -208,6 +210,32 @@ public class ReadSampleData {
             }
 
             return albumVignettes;
+        } catch (IOException | JSONException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    // Grab the list of Album/Vignettes pairs
+    public static List<AlbumVignette> getAlbumVignettePairs(Context context) {
+        List<AlbumVignette> pairs = new ArrayList<>();
+
+        // Open the JSON, read it
+        try {
+            JSONArray arr = readJson(context, "album_vignettes");
+
+            // Build an AlbumVignette object from each JSON object
+            for (int i = 0; i < arr.length(); i++) {
+                JSONObject obj = arr.getJSONObject(i);
+
+                int albumId = obj.getInt("album_id");
+                int vignetteId = obj.getInt("vignette_id");
+                AlbumVignette av = new AlbumVignette(albumId, vignetteId);
+
+                // Add it to the list
+                pairs.add(av);
+            }
+
+            return pairs;
         } catch (IOException | JSONException e) {
             throw new RuntimeException(e);
         }
