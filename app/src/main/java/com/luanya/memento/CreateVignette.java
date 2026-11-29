@@ -11,21 +11,22 @@ import android.view.*;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 
+import com.luanya.memento.data.MementoDatabase;
 import com.luanya.memento.ui.components.MementoToolbar;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 
-// create a vignette screen (mem-32 / design page 9)
-// just the ui for now so nothing actually gets stored
-// real saving and live weather/location come later in mem-73
+// create a vignette screen (design page 9)
+// saves to room as a new vignette (and adds it to the album if opened from one)
 public class CreateVignette extends Fragment {
 
     // keys for prefilling from a candidate
@@ -44,8 +45,10 @@ public class CreateVignette extends Fragment {
 
     private static final DateTimeFormatter FIELD_FORMAT =
             DateTimeFormatter.ofPattern("MM/dd/yyyy h:mm a", Locale.US);
-    private static final DateTimeFormatter SUMMARY_FORMAT =
-            DateTimeFormatter.ofPattern("MMMM d, yyyy 'at' h:mm a", Locale.US);
+
+    // allowed temperature range in °F
+    private static final int MIN_TEMP = -60;
+    private static final int MAX_TEMP = 140;
 
     private MementoToolbar tb;
     private EditText titleInput;
@@ -210,13 +213,13 @@ public class CreateVignette extends Fragment {
         dateTimeField.setText(selectedDateTime.format(FIELD_FORMAT));
     }
 
-    // weather choices come from the sample data (one per kind of weather)
+    // weather choices come from the saved vignettes (one per kind of weather)
     private void pickWeather(Context context) {
         List<Vignette> choices = new ArrayList<>();
         List<String> seen = new ArrayList<>();
 
-        for (Vignette v : ReadSampleData.getVignettesData(context)) {
-            if (!seen.contains(v.getWeather())) {
+        for (Vignette v : MementoDatabase.getInstance(context).vignetteDAO().getAll()) {
+            if (!v.getWeather().isEmpty() && !seen.contains(v.getWeather())) {
                 seen.add(v.getWeather());
                 choices.add(v);
             }
@@ -260,24 +263,6 @@ public class CreateVignette extends Fragment {
         }
     }
 
-    // name for each mood in the same 1-5 order as the adapter
-    private String moodName(int mood) {
-        switch (mood) {
-            case 1:
-                return "Very unhappy";
-            case 2:
-                return "Unhappy";
-            case 3:
-                return "Neutral";
-            case 4:
-                return "Happy";
-            case 5:
-                return "Very happy";
-            default:
-                return "—";
-        }
-    }
-
     // add or remove the sample pic (no camera yet)
     private void togglePhoto(Context context) {
         Bitmap photo = hasPhoto ? null : ReadSampleData.loadImage(context, SAMPLE_PHOTO);
@@ -294,7 +279,7 @@ public class CreateVignette extends Fragment {
         }
     }
 
-    // make sure there's a title and then "save" it and show what got saved
+    // check the form and then save the vignette to room
     private void save(Context context) {
         String title = titleInput.getText().toString().trim();
         if (title.isEmpty()) {
@@ -302,53 +287,39 @@ public class CreateVignette extends Fragment {
             return;
         }
 
-        // id is 0 for now since there's no database to hand one out yet
+        // temperature has to be in a believable range
+        if (selectedWeather != null && (selectedTemp < MIN_TEMP || selectedTemp > MAX_TEMP)) {
+            Toast.makeText(context, R.string.error_temp_range, Toast.LENGTH_LONG).show();
+            return;
+        }
+
+        // id is 0 so room makes a new one
         Vignette vignette = new Vignette(
                 0,
                 title,
                 selectedDateTime.format(DateTimeFormatter.ISO_LOCAL_DATE_TIME),
                 locationInput.getText().toString().trim(),
                 selectedWeather == null ? "" : selectedWeather,
-                selectedTemp,
+                selectedWeather == null ? 0 : selectedTemp,
                 journalInput.getText().toString().trim(),
                 false,
                 selectedMood,
                 hasPhoto ? SAMPLE_PHOTO : null);
 
-        new AlertDialog.Builder(context)
-                .setTitle(R.string.dialog_vignette_saved)
-                .setMessage(buildSummary(vignette))
-                .setPositiveButton(R.string.button_done, (dialog, which) -> goBack())
-                .setCancelable(false)
-                .show();
-    }
+        try {
+            MementoDatabase db = MementoDatabase.getInstance(context);
+            int newId = (int) db.vignetteDAO().insert(vignette);
 
-    // text for the saved popup
-    private String buildSummary(Vignette v) {
-        String journal = v.getJournalEntry();
-        if (journal.length() > 80) {
-            journal = journal.substring(0, 80) + "…";
+            // opened from an album so put it in that album too
+            if (isInAlbum && albumID != -1) {
+                db.albumVignetteDAO().addToAlbum(albumID, newId);
+            }
+
+            Toast.makeText(context, R.string.toast_vignette_saved, Toast.LENGTH_SHORT).show();
+            goBack();
+        } catch (RuntimeException e) {
+            Toast.makeText(context, R.string.toast_vignette_save_failed, Toast.LENGTH_LONG).show();
         }
-
-        String weather = v.getWeather().isEmpty() ? "—" : v.getWeather() + " · " + v.getTemp() + "°F";
-        String photo = v.getImagePath() == null ? "None" : v.getImagePath();
-
-        return "Title: " + v.getTitle()
-                + "\nWhen: " + selectedDateTime.format(SUMMARY_FORMAT)
-                + "\nLocation: " + orDash(v.getLocation())
-                + "\nWeather: " + weather
-                + "\nMood: " + moodName(v.getMood())
-                + "\nPhoto: " + photo
-                + "\nJournal: " + orDash(journal)
-                + "\nAlbum: " + (isInAlbum ? "#" + albumID : "—")
-                + "\n\nSample save only. Nothing is stored yet.";
-    }
-
-    private static String orDash(String s) {
-        if (s == null || s.isEmpty()) {
-            return "—";
-        }
-        return s;
     }
 
     // red outline and message under the title
