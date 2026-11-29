@@ -34,12 +34,20 @@ public class CreateAlbum extends Fragment {
     private static final String[] ALBUM_COLORS = {"#5BC8AF", "#6C91BF", "#A14EBF",
             "#E8A23D", "#D9645A", "#7FB069", "#B08968", "#F2C14E"};
 
+    // keys for keeping the unsaved form when the screen rotates
+    // (the name box keeps its own text so only the other bits go here)
+    private static final String STATE_SELECTED = "stateSelected";
+    private static final String STATE_SHOWING_ALL = "stateShowingAll";
+    private static final String STATE_NAME_ERROR = "stateNameError";
+
     private MementoToolbar tb;
     private EditText nameInput;
     private TextView nameError;
     private TextView browseAll;
     private RecyclerView rv;
     private ChooseVignetteAdapter adapter;
+    private boolean showingAll = false; // true once browse all is tapped
+    private int nameErrorMessage = 0; // which name error is showing (0 for none)
 
     public CreateAlbum() {
         // android needs an empty constructor
@@ -73,6 +81,7 @@ public class CreateAlbum extends Fragment {
 
         // browse all shows every vignette and then hides itself
         browseAll.setOnClickListener(view -> {
+            showingAll = true;
             adapter.setVignettes(all);
             browseAll.setVisibility(View.GONE);
         });
@@ -104,7 +113,37 @@ public class CreateAlbum extends Fragment {
         inflatedView.findViewById(R.id.createButton)
                 .setOnClickListener(view -> create(view.getContext()));
 
+        // put the unsaved bits back if the screen just rotated
+        if (savedInstanceState != null) {
+            ArrayList<Integer> picked = savedInstanceState.getIntegerArrayList(STATE_SELECTED);
+            if (picked != null) {
+                adapter.setSelectedIds(picked);
+            }
+
+            if (savedInstanceState.getBoolean(STATE_SHOWING_ALL, false)) {
+                showingAll = true;
+                adapter.setVignettes(all);
+                browseAll.setVisibility(View.GONE);
+            }
+
+            int message = savedInstanceState.getInt(STATE_NAME_ERROR, 0);
+            if (message != 0) {
+                showNameError(message);
+            }
+        }
+
         return inflatedView;
+    }
+
+    // remember the unsaved bits before the screen rotates
+    @Override
+    public void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        if (adapter != null) {
+            outState.putIntegerArrayList(STATE_SELECTED, new ArrayList<>(adapter.getSelectedIds()));
+        }
+        outState.putBoolean(STATE_SHOWING_ALL, showingAll);
+        outState.putInt(STATE_NAME_ERROR, nameErrorMessage);
     }
 
     // check the name and then save the album and its vignettes to room
@@ -146,6 +185,7 @@ public class CreateAlbum extends Fragment {
 
     // red outline and message under the name (empty or already used)
     private void showNameError(int message) {
+        nameErrorMessage = message;
         nameError.setText(message);
         nameError.setVisibility(View.VISIBLE);
         setBackgroundKeepPadding(nameInput, R.drawable.input_background_error);
@@ -156,6 +196,7 @@ public class CreateAlbum extends Fragment {
         if (nameError.getVisibility() != View.VISIBLE) {
             return;
         }
+        nameErrorMessage = 0;
         nameError.setVisibility(View.GONE);
         setBackgroundKeepPadding(nameInput, R.drawable.input_background);
     }

@@ -96,4 +96,11 @@ public class ChooseVignetteAdapter extends RecyclerView.Adapter<ChooseVignetteAd
     public List<Integer> getSelectedIds() {
         return new ArrayList<>(selected);
     }
+
+    // put picks back (used after the screen rotates)
+    public void setSelectedIds(List<Integer> ids) {
+        selected.clear();
+        selected.addAll(ids);
+        notifyDataSetChanged();
+    }
 }

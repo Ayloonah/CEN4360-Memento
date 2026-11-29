@@ -44,6 +44,15 @@ public class CreateVignette extends Fragment {
     // key for when this gets opened to edit a vignette
     private static final String ARG_EDIT_ID = "editID";
 
+    // keys for keeping the unsaved form when the screen rotates
+    // (the text boxes keep their own text so only the other bits go here)
+    private static final String STATE_DATE_TIME = "stateDateTime";
+    private static final String STATE_WEATHER = "stateWeather";
+    private static final String STATE_TEMP = "stateTemp";
+    private static final String STATE_MOOD = "stateMood";
+    private static final String STATE_PHOTO = "statePhoto";
+    private static final String STATE_TITLE_ERROR = "stateTitleError";
+
     // sample pic from assets until we have a camera
     private static final String SAMPLE_PHOTO = "lake_eola.jpg";
 
@@ -183,9 +192,44 @@ public class CreateVignette extends Fragment {
 
         applyCandidateArguments();
         applyEditVignette(inflatedView.getContext());
+        restoreState(inflatedView.getContext(), savedInstanceState);
         updateDateTimeField();
 
         return inflatedView;
+    }
+
+    // remember the unsaved bits before the screen rotates
+    @Override
+    public void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putString(STATE_DATE_TIME, selectedDateTime.format(DateTimeFormatter.ISO_LOCAL_DATE_TIME));
+        outState.putString(STATE_WEATHER, selectedWeather);
+        outState.putInt(STATE_TEMP, selectedTemp);
+        outState.putInt(STATE_MOOD, selectedMood);
+        outState.putString(STATE_PHOTO, photoPath);
+        outState.putBoolean(STATE_TITLE_ERROR,
+                titleError != null && titleError.getVisibility() == View.VISIBLE);
+    }
+
+    // put the unsaved bits back after the screen rotates
+    // (runs after the candidate and edit fill-ins so it wins over them)
+    private void restoreState(Context context, Bundle saved) {
+        if (saved == null) {
+            return;
+        }
+
+        String iso = saved.getString(STATE_DATE_TIME);
+        if (iso != null) {
+            selectedDateTime = LocalDateTime.parse(iso, DateTimeFormatter.ISO_LOCAL_DATE_TIME);
+        }
+
+        setWeather(saved.getString(STATE_WEATHER), saved.getInt(STATE_TEMP, 0));
+        selectMood(saved.getInt(STATE_MOOD, 0));
+        setPhoto(context, saved.getString(STATE_PHOTO));
+
+        if (saved.getBoolean(STATE_TITLE_ERROR, false)) {
+            showTitleError();
+        }
     }
 
     // fill stuff in if we came from a candidate
