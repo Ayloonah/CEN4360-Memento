@@ -55,7 +55,8 @@
                 android:hint="@string/hint_vignette_title"
                 android:importantForAutofill="no"
                 android:inputType="textCapSentences"
-                android:maxLines="1" />
+                android:maxLines="1"
+                android:maxLength="60" />
 
             <TextView
                 android:id="@+id/titleError"
@@ -155,7 +156,8 @@
                         android:hint="@string/hint_add_location"
                         android:importantForAutofill="no"
                         android:inputType="textCapWords"
-                        android:maxLines="1" />
+                        android:maxLines="1"
+                        android:maxLength="60" />
                 </LinearLayout>
 
                 <LinearLayout
@@ -181,7 +183,7 @@
                         android:ellipsize="end"
                         android:focusable="true"
                         android:hint="@string/hint_add_weather"
-                        android:maxLines="1" />
+                        android:maxLines="1"/>
                 </LinearLayout>
             </LinearLayout>
 
@@ -257,7 +259,8 @@
                 android:layout_marginTop="6dp"
                 android:hint="@string/hint_journal"
                 android:importantForAutofill="no"
-                android:minLines="6" />
+                android:minLines="6"
+                android:maxLength="2000" />
 
             <!-- save -->
             <androidx.appcompat.widget.AppCompatButton

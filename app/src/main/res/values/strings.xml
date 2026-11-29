@@ -110,6 +110,9 @@
     <string name="icon_mood_neutral">Mood: neutral</string>
     <string name="icon_mood_happy">Mood: happy</string>
     <string name="icon_mood_super_happy">Mood: very happy</string>
+    <string name="toast_vignette_saved">Vignette saved</string>
+    <string name="toast_vignette_save_failed">Couldn\'t save your vignette. Please try again.</string>
+    <string name="error_temp_range">Temperature has to be between -60°F and 140°F.</string>
 
     <!-- Create Album -->
     <string name="fields_album_name">Album Name *</string>
