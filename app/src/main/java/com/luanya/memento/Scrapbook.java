@@ -52,7 +52,7 @@ public class Scrapbook extends Fragment {
         // tapping an album opens its page
         rv.setAdapter(new AlbumAdapter(albums, album -> getParentFragmentManager()
                 .beginTransaction()
-                .replace(R.id.fragment, AlbumFragment.newInstance(album.getId(), album.getName()), null)
+                .replace(R.id.fragment, AlbumFragment.newInstance(album.getId()), null)
                 .addToBackStack(null).commit()));
 
         // + opens create an album

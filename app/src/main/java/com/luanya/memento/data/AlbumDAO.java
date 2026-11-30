@@ -7,6 +7,7 @@ import androidx.room.Query;
 import androidx.room.Update;
 
 import com.luanya.memento.Album;
+import com.luanya.memento.Vignette;
 
 import java.util.List;
 
@@ -32,4 +33,8 @@ public interface AlbumDAO {
     // Delete an album
     @Delete
     void delete(Album a);
+
+    // Get an album
+    @Query("SELECT * FROM albums WHERE id = :id")
+    Album getById(int id);
 }
