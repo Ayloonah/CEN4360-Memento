@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- weather dialog on create a vignette (type dropdown plus temperature) -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingStart="24dp"
+    android:paddingTop="8dp"
+    android:paddingEnd="24dp">
+
+    <!-- weather type -->
+    <Spinner
+        android:id="@+id/weatherTypeSpinner"
+        android:layout_width="match_parent"
+        android:layout_height="48dp" />
+
+    <!-- temperature -->
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:text="@string/label_temperature"
+        android:textAppearance="@style/Memento.VignetteCardTitle" />
+
+    <EditText
+        android:id="@+id/weatherTempInput"
+        style="@style/Memento.Input"
+        android:layout_width="match_parent"
+        android:layout_height="40dp"
+        android:layout_marginTop="6dp"
+        android:hint="@string/hint_temperature"
+        android:importantForAutofill="no"
+        android:inputType="numberSigned"
+        android:maxLength="4"
+        android:maxLines="1" />
+
+    <!-- shows when the temperature is empty or out of range -->
+    <TextView
+        android:id="@+id/weatherTempError"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:fontFamily="@font/el_messiri_semibold"
+        android:textColor="@color/cv_error"
+        android:textSize="13sp"
+        android:visibility="gone" />
+
+</LinearLayout>

@@ -164,5 +164,21 @@
     <string name="label_browse_all">Browse All Vignettes</string>
     <string name="label_add_photo">Add Photo</string>
     <string name="label_photo_added">Tap to change photo</string>
+    <string name="label_temperature">Temperature (°F)</string>
+    <string name="hint_temperature">e.g. 75</string>
+    <string name="error_temp_number">Enter a temperature.</string>
+    <string name="button_ok">OK</string>
+    <string-array name="weather_types">
+        <item>Sunny</item>
+        <item>Partly Cloudy</item>
+        <item>Clear</item>
+        <item>Light Rain</item>
+        <item>Cloudy</item>
+        <item>Rainy</item>
+        <item>Overcast</item>
+        <item>Foggy</item>
+        <item>Windy</item>
+        <item>Snowy</item>
+    </string-array>
 
 </resources>
