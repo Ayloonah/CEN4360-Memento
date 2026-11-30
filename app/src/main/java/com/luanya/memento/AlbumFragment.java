@@ -14,6 +14,7 @@ import android.widget.PopupMenu;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import com.luanya.memento.data.MementoDatabase;
 import com.luanya.memento.ui.components.MementoToolbar;
 
 import java.util.List;
@@ -100,8 +101,7 @@ public class AlbumFragment extends Fragment {
         });
 
         // Load the album's vignettes into the recycler view
-        // Currently set to read sample data, but later will read actual user data
-        List<Vignette> vignettes = ReadSampleData.getAlbumVignettes(inflatedView.getContext(), albumID);
+        List<Vignette> vignettes = MementoDatabase.getInstance(inflatedView.getContext()).albumVignetteDAO().getVignettesInAlbum(albumID);
         rv.setAdapter(new VignetteAdapter(vignettes));
 
         // Add button menu and listener

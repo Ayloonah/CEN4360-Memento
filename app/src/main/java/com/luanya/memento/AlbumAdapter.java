@@ -5,6 +5,7 @@ import android.view.*;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.luanya.memento.data.MementoDatabase;
 import com.luanya.memento.ui.components.AlbumCard;
 
 import java.util.*;
@@ -53,9 +54,7 @@ public class AlbumAdapter extends RecyclerView.Adapter<AlbumAdapter.AlbumViewHol
         holder.card.setAlbumFavorite(a.getIsFavorite());
 
         // load the photos from the album's first 4 vignettes
-        // Currently uses sample data, will use actual user data later
-        List<Vignette> vignettes = ReadSampleData.getAlbumVignettes(
-                holder.itemView.getContext(), a.getId());
+        List<Vignette> vignettes = MementoDatabase.getInstance(holder.itemView.getContext()).albumVignetteDAO().getVignettesInAlbum(a.getId());
         List<Bitmap> photos = new ArrayList<>();
         for (int i = 0; i < Math.min(4, vignettes.size()); i++) {
             photos.add(ReadSampleData.loadImage(
@@ -64,10 +63,11 @@ public class AlbumAdapter extends RecyclerView.Adapter<AlbumAdapter.AlbumViewHol
         holder.card.setAlbumPhotos(photos);
 
         // tapping the star switches it between filled and empty
-        // this is a display only change, will actually implement later
+        // also updates album's favorite status
         holder.card.setAlbumFavOnClickListener(view -> {
             a.setIsFavorite(!a.getIsFavorite());
             holder.card.setAlbumFavorite(a.getIsFavorite());
+            MementoDatabase.getInstance(holder.itemView.getContext()).albumDAO().update(a);
         });
 
         // tapping the card hands the album back to the screen

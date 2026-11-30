@@ -12,6 +12,7 @@ import android.view.ViewGroup;
 import android.widget.ImageButton;
 import android.widget.TextView;
 
+import com.luanya.memento.data.MementoDatabase;
 import com.luanya.memento.ui.components.MementoToolbar;
 
 import java.util.List;
@@ -46,8 +47,7 @@ public class Scrapbook extends Fragment {
         tb.setToolbarLeftButtonOnClick(view -> getParentFragmentManager().popBackStack());
 
         // load the albums into the grid
-        // sample data for now and real user data comes later in mem-73
-        List<Album> albums = ReadSampleData.getAlbumsData(inflatedView.getContext());
+        List<Album> albums = MementoDatabase.getInstance(inflatedView.getContext()).albumDAO().getAll();
 
         // tapping an album opens its page
         rv.setAdapter(new AlbumAdapter(albums, album -> getParentFragmentManager()
