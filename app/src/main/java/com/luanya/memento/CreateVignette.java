@@ -4,6 +4,7 @@ import android.app.DatePickerDialog;
 import android.app.TimePickerDialog;
 import android.content.Context;
 import android.graphics.Bitmap;
+import android.net.Uri;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -13,12 +14,16 @@ import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.PickVisualMediaRequest;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 
 import com.luanya.memento.data.MementoDatabase;
+import com.luanya.memento.data.PhotoStorage;
 import com.luanya.memento.ui.components.MementoToolbar;
 
 import java.time.LocalDateTime;
@@ -53,9 +58,6 @@ public class CreateVignette extends Fragment {
     private static final String STATE_PHOTO = "statePhoto";
     private static final String STATE_TITLE_ERROR = "stateTitleError";
 
-    // sample pic from assets until we have a camera
-    private static final String SAMPLE_PHOTO = "lake_eola.jpg";
-
     private static final DateTimeFormatter FIELD_FORMAT =
             DateTimeFormatter.ofPattern("MM/dd/yyyy h:mm a", Locale.US);
 
@@ -83,6 +85,10 @@ public class CreateVignette extends Fragment {
     private int albumID = -1; // -1 when it's not in an album
     private int editID = -1; // -1 when making a new vignette
     private Vignette editing = null; // the vignette being edited (null when making a new one)
+
+    // opens android's photo picker and copies the picked photo into app storage
+    private final ActivityResultLauncher<PickVisualMediaRequest> photoPicker =
+            registerForActivityResult(new ActivityResultContracts.PickVisualMedia(), this::onPhotoPicked);
 
     public CreateVignette() {
         // android needs an empty constructor
@@ -354,13 +360,46 @@ public class CreateVignette extends Fragment {
         }
     }
 
-    // add or remove the sample pic (no camera yet)
+    // no photo yet opens the picker, otherwise ask to change or remove it
     private void togglePhoto(Context context) {
         if (photoPath == null) {
-            setPhoto(context, SAMPLE_PHOTO);
-        } else {
-            setPhoto(context, null);
+            openPhotoPicker();
+            return;
         }
+
+        String[] options = {getString(R.string.photo_change), getString(R.string.photo_remove)};
+        new AlertDialog.Builder(context)
+                .setTitle(R.string.fields_photo)
+                .setItems(options, (dialog, which) -> {
+                    if (which == 0) {
+                        openPhotoPicker();
+                    } else {
+                        setPhoto(context, null);
+                    }
+                })
+                .show();
+    }
+
+    // images only (no videos)
+    private void openPhotoPicker() {
+        photoPicker.launch(new PickVisualMediaRequest.Builder()
+                .setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE)
+                .build());
+    }
+
+    // the picker came back (uri is null if they backed out without picking)
+    private void onPhotoPicked(Uri uri) {
+        if (uri == null || getContext() == null) {
+            return;
+        }
+
+        String path = PhotoStorage.savePickedPhoto(requireContext(), uri);
+        if (path == null) {
+            Toast.makeText(requireContext(), R.string.toast_photo_failed, Toast.LENGTH_LONG).show();
+            return;
+        }
+
+        setPhoto(requireContext(), path);
     }
 
     // show a photo in the photo box (null clears it)
