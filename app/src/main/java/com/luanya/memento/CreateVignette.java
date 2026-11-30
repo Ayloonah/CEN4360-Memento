@@ -9,8 +9,10 @@ import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.*;
+import android.widget.ArrayAdapter;
 import android.widget.EditText;
 import android.widget.ImageView;
+import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -310,29 +312,70 @@ public class CreateVignette extends Fragment {
         dateTimeField.setText(selectedDateTime.format(FIELD_FORMAT));
     }
 
-    // weather choices come from the saved vignettes (one per kind of weather)
+    // weather dialog with a fixed list of types and a typed-in temperature
     private void pickWeather(Context context) {
-        List<Vignette> choices = new ArrayList<>();
-        List<String> seen = new ArrayList<>();
+        View dialogView = LayoutInflater.from(context).inflate(R.layout.dialog_weather, null);
+        Spinner typeSpinner = dialogView.findViewById(R.id.weatherTypeSpinner);
+        EditText tempInput = dialogView.findViewById(R.id.weatherTempInput);
+        TextView tempError = dialogView.findViewById(R.id.weatherTempError);
 
-        for (Vignette v : MementoDatabase.getInstance(context).vignetteDAO().getAll()) {
-            if (!v.getWeather().isEmpty() && !seen.contains(v.getWeather())) {
-                seen.add(v.getWeather());
-                choices.add(v);
-            }
+        // the fixed list (plus the current weather at the top if it's an older one not in the list)
+        List<String> types = new ArrayList<>(Arrays.asList(getResources().getStringArray(R.array.weather_types)));
+        if (selectedWeather != null && !types.contains(selectedWeather)) {
+            types.add(0, selectedWeather);
         }
 
-        String[] labels = new String[choices.size()];
-        for (int i = 0; i < choices.size(); i++) {
-            labels[i] = choices.get(i).getWeather() + " · " + choices.get(i).getTemp() + "°F";
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(context, android.R.layout.simple_spinner_item, types);
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        typeSpinner.setAdapter(adapter);
+
+        // start from whatever's already picked
+        if (selectedWeather != null) {
+            typeSpinner.setSelection(types.indexOf(selectedWeather));
+            tempInput.setText(String.valueOf(selectedTemp));
         }
 
-        new AlertDialog.Builder(context)
+        AlertDialog dialog = new AlertDialog.Builder(context)
                 .setTitle(R.string.fields_weather)
-                .setItems(labels, (dialog, which) ->
-                        setWeather(choices.get(which).getWeather(), choices.get(which).getTemp()))
-                .setNegativeButton(R.string.button_clear, (dialog, which) -> setWeather(null, 0))
-                .show();
+                .setView(dialogView)
+                .setPositiveButton(R.string.button_ok, null)
+                .setNeutralButton(R.string.button_cancel, null)
+                .setNegativeButton(R.string.button_clear, (d, which) -> setWeather(null, 0))
+                .create();
+
+        // check the temperature before closing so a bad number keeps the dialog open
+        dialog.setOnShowListener(d -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(view -> {
+            Integer temp = parseTemp(tempInput.getText().toString().trim());
+
+            if (temp == null) {
+                tempError.setText(R.string.error_temp_number);
+                tempError.setVisibility(View.VISIBLE);
+                return;
+            }
+
+            if (temp < MIN_TEMP || temp > MAX_TEMP) {
+                tempError.setText(R.string.error_temp_range);
+                tempError.setVisibility(View.VISIBLE);
+                return;
+            }
+
+            setWeather((String) typeSpinner.getSelectedItem(), temp);
+            dialog.dismiss();
+        }));
+
+        dialog.show();
+    }
+
+    // turns the typed temperature into a number (null if it's empty or not a number)
+    private Integer parseTemp(String text) {
+        if (text.isEmpty()) {
+            return null;
+        }
+        try {
+            return Integer.parseInt(text);
+        } catch (NumberFormatException e) {
+            return null;
+        }
     }
 
     private void setWeather(String weather, int temp) {

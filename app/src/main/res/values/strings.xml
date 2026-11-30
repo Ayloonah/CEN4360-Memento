@@ -119,6 +119,23 @@
     <string name="photo_change">Change photo</string>
     <string name="photo_remove">Remove photo</string>
     <string name="toast_photo_failed">Couldn\'t add photo</string>
+    <string name="label_temperature">Temperature (°F)</string>
+    <string name="hint_temperature">e.g. 75</string>
+    <string name="error_temp_number">Enter a temperature.</string>
+    <string name="button_ok">OK</string>
+    <string name="button_cancel">Cancel</string>
+    <string-array name="weather_types">
+        <item>Sunny</item>
+        <item>Partly Cloudy</item>
+        <item>Clear</item>
+        <item>Light Rain</item>
+        <item>Cloudy</item>
+        <item>Rainy</item>
+        <item>Overcast</item>
+        <item>Foggy</item>
+        <item>Windy</item>
+        <item>Snowy</item>
+    </string-array>
 
     <!-- Create Album -->
     <string name="fields_album_name">Album Name *</string>
