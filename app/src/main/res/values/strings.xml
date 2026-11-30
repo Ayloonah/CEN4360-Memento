@@ -112,6 +112,7 @@
     <string name="hint_add_location">Add location</string>
     <string name="hint_add_weather">Add weather</string>
     <string name="hint_journal">Write something about this moment…</string>
+    <string name="hint_temperature">e.g. 75</string>
 
     <!-- Menu items -->
     <string name="menu_album_edit">Edit album name</string>
@@ -128,12 +129,16 @@
     <string name="dialog_album_delete_title">Delete Album?</string>
     <string name="dialog_album_created">Album created</string>
     <string name="dialog_vignette_saved">Vignette saved</string>
+    <string name="dialog_album_rename_title">Rename Album</string>
+    <string name="dialog_album_rename">Enter the new album name here:</string>
 
     <!-- Error handling -->
     <string name="error_album_name_taken">An album with that name already exists.</string>
     <string name="error_album_name_required">Please give your album a name.</string>
     <string name="error_temp_range">Temperature has to be between -60°F and 140°F.</string>
     <string name="error_title_required">Please give your vignette a title.</string>
+    <string name="error_temp_number">Enter a temperature.</string>
+    <string name="error_album_rename_required">Please give your album a new name.</string>
 
     <!-- Toasts -->
     <string name="toast_album_created">Album created</string>
@@ -144,6 +149,7 @@
     <string name="toast_vignette_saved">Vignette saved</string>
     <string name="toast_vignette_save_failed">Couldn\'t save your vignette. Please try again.</string>
     <string name="toast_album_deleted">Album deleted</string>
+    <string name="toast_album_renamed">New album name saved</string>
 
     <!-- Buttons -->
     <string name="button_save">Save</string>
@@ -152,6 +158,8 @@
     <string name="button_create">Create</string>
     <string name="button_delete">Delete</string>
     <string name="button_cancel">Cancel</string>
+    <string name="button_ok">OK</string>
+    <string name="button_rename">Rename</string>
 
     <!-- Misc labels -->
     <string name="label_no_vignettes">No Vignettes yet.\nClick on the + to get started!</string>
@@ -165,9 +173,10 @@
     <string name="label_add_photo">Add Photo</string>
     <string name="label_photo_added">Tap to change photo</string>
     <string name="label_temperature">Temperature (°F)</string>
-    <string name="hint_temperature">e.g. 75</string>
-    <string name="error_temp_number">Enter a temperature.</string>
-    <string name="button_ok">OK</string>
+    <string name="label_current_album_name">Current album name: </string>
+    <string name="label_new_album_name">New album name: </string>
+
+    <!-- Arrays -->
     <string-array name="weather_types">
         <item>Sunny</item>
         <item>Partly Cloudy</item>

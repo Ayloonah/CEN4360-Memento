@@ -10,8 +10,10 @@ import androidx.recyclerview.widget.RecyclerView;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.PopupMenu;
+import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -88,15 +90,53 @@ public class AlbumFragment extends Fragment {
 
             // Set the menu on item selected listener
             menu.setOnMenuItemClickListener(menuItem -> {
-                Toast toast = new Toast(requireContext());
 
                 // If album_edit
                 if (menuItem.getItemId() == R.id.album_edit) {
 
+                    View dialogView = LayoutInflater.from(requireContext()).inflate(R.layout.dialog_album_rename, null);
+                    TextView nameCurr = dialogView.findViewById(R.id.labelCurrName);
+                    String currName = getString(R.string.label_current_album_name) + " " + album.getName();
+                    nameCurr.setText(currName);
+                    EditText nameInput = dialogView.findViewById(R.id.albumRenameInput);
+                    TextView nameError = dialogView.findViewById(R.id.albumRenameError);
+
                     // Update album name to new user defined name
-                    toast.setText("Implement edit album name!");
-                    toast.setDuration(Toast.LENGTH_LONG);
-                    toast.show();
+                    AlertDialog dialog = new AlertDialog.Builder(requireContext())
+                            .setTitle(R.string.dialog_album_rename_title)
+                            .setView(dialogView)
+                            .setPositiveButton(R.string.button_rename, null)
+                            .setNegativeButton(R.string.button_cancel, null)
+                            .create();
+
+                    // Error handling keeps the dialog open
+                    dialog.setOnShowListener(d -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(dialogue -> {
+                        MementoDatabase db = MementoDatabase.getInstance(requireContext());
+                        String input = nameInput.getText().toString().trim();
+
+                        // If field is blank
+                        if (input.isBlank()) {
+                            nameError.setText(R.string.error_album_rename_required);
+                            nameError.setVisibility(View.VISIBLE);
+                            return;
+                        }
+
+                        // If an album with the same name exists (ignores upper/lower case)
+                        if (db.albumDAO().countByName(input) > 0 && !album.getName().equalsIgnoreCase(input)) {
+                            nameError.setText(R.string.error_album_name_taken);
+                            nameError.setVisibility(View.VISIBLE);
+                            return;
+                        }
+
+                        // Otherwise, save name, update toolbar, and show toast
+                        album.setName(input);
+                        db.albumDAO().update(album);
+                        tb.setToolbarTitle(input);
+                        Toast.makeText(requireContext(), R.string.toast_album_renamed, Toast.LENGTH_LONG).show();
+                        dialog.dismiss();
+                    }));
+
+                    dialog.show();
                 } else { // If album_delete
                     new AlertDialog.Builder(requireContext())
                             .setTitle(R.string.dialog_album_delete_title)
