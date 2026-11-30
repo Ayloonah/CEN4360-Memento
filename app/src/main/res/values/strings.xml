@@ -98,7 +98,7 @@
     <string name="hint_add_weather">Add weather</string>
     <string name="hint_journal">Write something about this moment…</string>
     <string name="label_add_photo">Add Photo</string>
-    <string name="label_photo_added">Tap to remove photo</string>
+    <string name="label_photo_added">Tap to change photo</string>
     <string name="error_title_required">Please give your vignette a title.</string>
     <string name="button_save">Save</string>
     <string name="button_done">Done</string>
@@ -116,6 +116,9 @@
     <string name="toolbar_edit_vignette">Edit Vignette</string>
     <string name="toast_vignette_updated">Vignette updated</string>
     <string name="toast_vignette_missing">Vignette not found</string>
+    <string name="photo_change">Change photo</string>
+    <string name="photo_remove">Remove photo</string>
+    <string name="toast_photo_failed">Couldn\'t add photo</string>
 
     <!-- Create Album -->
     <string name="fields_album_name">Album Name *</string>

@@ -166,10 +166,16 @@ public class ReadSampleData {
 
 
     // Load an image
+    // Load an image (sample photos are asset names, picked photos are file paths)
     public static Bitmap loadImage(Context context, String path) {
         // If no path, return
         if (path == null) {
             return null;
+        }
+
+        // Picked photos are full file paths in app storage
+        if (path.startsWith("/")) {
+            return loadFileImage(path);
         }
 
         // Open the required image and return it
@@ -179,6 +185,29 @@ public class ReadSampleData {
         } catch (IOException e) {
             return null;
         }
+    }
+
+    // Load a picked photo, shrunk down so big camera photos don't run out of memory
+    private static Bitmap loadFileImage(String path) {
+        final int maxSize = 1200;
+
+        // Read just the size first
+        BitmapFactory.Options opts = new BitmapFactory.Options();
+        opts.inJustDecodeBounds = true;
+        BitmapFactory.decodeFile(path, opts);
+        if (opts.outWidth <= 0 || opts.outHeight <= 0) {
+            return null;
+        }
+
+        // Halve it until it's under the max size
+        int sample = 1;
+        while (opts.outWidth / (sample * 2) >= maxSize || opts.outHeight / (sample * 2) >= maxSize) {
+            sample *= 2;
+        }
+
+        BitmapFactory.Options decode = new BitmapFactory.Options();
+        decode.inSampleSize = sample;
+        return BitmapFactory.decodeFile(path, decode);
     }
 
     // Grab an album's Vignettes
