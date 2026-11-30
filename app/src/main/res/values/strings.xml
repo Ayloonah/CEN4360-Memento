@@ -14,6 +14,12 @@
     <string name="icon_mood">Mood icon</string>
     <string name="icon_exercise">Exercise icon</string>
     <string name="icon_filter">Filter Vignettes</string>
+    <string name="icon_add_photo">Add photo</string>
+    <string name="icon_mood_super_unhappy">Mood: very unhappy</string>
+    <string name="icon_mood_unhappy">Mood: unhappy</string>
+    <string name="icon_mood_neutral">Mood: neutral</string>
+    <string name="icon_mood_happy">Mood: happy</string>
+    <string name="icon_mood_super_happy">Mood: very happy</string>
 
     <!-- Toolbar labels -->
     <string name="toolbar_memento">Memento</string>
@@ -22,12 +28,14 @@
     <string name="toolbar_vignette_candidates">Vignette Candidates</string>
     <string name="toolbar_create_vignette">Create a Vignette</string>
     <string name="toolbar_create_album">Create an Album</string>
+    <string name="toolbar_edit_vignette">Edit Vignette</string>
 
     <!-- Headers -->
     <string name="header_your_vignettes">Your Vignettes</string>
     <string name="header_albums">Your Albums</string>
     <string name="header_vignettes">Vignettes</string>
     <string name="header_moments">Today\'s Moments</string>
+    <string name="header_filter">Filter Vignettes</string>
 
     <!-- Onboarding labels -->
     <string name="onboarding_main">Memento</string>
@@ -71,6 +79,8 @@
     <string name="fields_frequency_default">Daily</string>
     <string name="fields_theme">Theme</string>
     <string name="fields_theme_default">Default</string>
+    <string name="fields_album_name">Album Name *</string>
+    <string name="fields_choose_vignettes">Choose Vignettes</string>
 
     <!-- Card labels -->
     <string name="card_vignette">Vignette image</string>
@@ -92,45 +102,16 @@
     <string name="reason_activity_change">Activity Change</string>
     <string name="reason_weather_change">Weather Change</string>
 
-    <!-- Create Vignette -->
+    <!-- Photos -->
+    <string name="photo_change">Change photo</string>
+    <string name="photo_remove">Remove photo</string>
+
+    <!-- Field hints -->
+    <string name="hint_album_name">Album name</string>
     <string name="hint_vignette_title">Vignette title</string>
     <string name="hint_add_location">Add location</string>
     <string name="hint_add_weather">Add weather</string>
     <string name="hint_journal">Write something about this moment…</string>
-    <string name="label_add_photo">Add Photo</string>
-    <string name="label_photo_added">Tap to change photo</string>
-    <string name="error_title_required">Please give your vignette a title.</string>
-    <string name="button_save">Save</string>
-    <string name="button_done">Done</string>
-    <string name="button_clear">Clear</string>
-    <string name="dialog_vignette_saved">Vignette saved</string>
-    <string name="icon_add_photo">Add photo</string>
-    <string name="icon_mood_super_unhappy">Mood: very unhappy</string>
-    <string name="icon_mood_unhappy">Mood: unhappy</string>
-    <string name="icon_mood_neutral">Mood: neutral</string>
-    <string name="icon_mood_happy">Mood: happy</string>
-    <string name="icon_mood_super_happy">Mood: very happy</string>
-    <string name="toast_vignette_saved">Vignette saved</string>
-    <string name="toast_vignette_save_failed">Couldn\'t save your vignette. Please try again.</string>
-    <string name="error_temp_range">Temperature has to be between -60°F and 140°F.</string>
-    <string name="toolbar_edit_vignette">Edit Vignette</string>
-    <string name="toast_vignette_updated">Vignette updated</string>
-    <string name="toast_vignette_missing">Vignette not found</string>
-    <string name="photo_change">Change photo</string>
-    <string name="photo_remove">Remove photo</string>
-    <string name="toast_photo_failed">Couldn\'t add photo</string>
-
-    <!-- Create Album -->
-    <string name="fields_album_name">Album Name *</string>
-    <string name="fields_choose_vignettes">Choose Vignettes</string>
-    <string name="hint_album_name">Album name</string>
-    <string name="label_browse_all">Browse All Vignettes</string>
-    <string name="error_album_name_required">Please give your album a name.</string>
-    <string name="button_create">Create</string>
-    <string name="dialog_album_created">Album created</string>
-    <string name="error_album_name_taken">An album with that name already exists.</string>
-    <string name="toast_album_created">Album created</string>
-    <string name="toast_album_save_failed">Couldn\'t save album</string>
 
     <!-- Menu items -->
     <string name="menu_album_edit">Edit album name</string>
@@ -142,14 +123,46 @@
     <string name="menu_vignette_edit">Edit vignette</string>
     <string name="menu_vignette_delete">Delete this vignette</string>
 
+    <!-- Dialog boxes -->
+    <string name="dialog_album_delete">Are you sure you wish to delete this album?</string>
+    <string name="dialog_album_delete_title">Delete Album?</string>
+    <string name="dialog_album_created">Album created</string>
+    <string name="dialog_vignette_saved">Vignette saved</string>
+
+    <!-- Error handling -->
+    <string name="error_album_name_taken">An album with that name already exists.</string>
+    <string name="error_album_name_required">Please give your album a name.</string>
+    <string name="error_temp_range">Temperature has to be between -60°F and 140°F.</string>
+    <string name="error_title_required">Please give your vignette a title.</string>
+
+    <!-- Toasts -->
+    <string name="toast_album_created">Album created</string>
+    <string name="toast_album_save_failed">Couldn\'t save album</string>
+    <string name="toast_vignette_updated">Vignette updated</string>
+    <string name="toast_vignette_missing">Vignette not found</string>
+    <string name="toast_photo_failed">Couldn\'t add photo</string>
+    <string name="toast_vignette_saved">Vignette saved</string>
+    <string name="toast_vignette_save_failed">Couldn\'t save your vignette. Please try again.</string>
+    <string name="toast_album_deleted">Album deleted</string>
+
+    <!-- Buttons -->
+    <string name="button_save">Save</string>
+    <string name="button_done">Done</string>
+    <string name="button_clear">Clear</string>
+    <string name="button_create">Create</string>
+    <string name="button_delete">Delete</string>
+    <string name="button_cancel">Cancel</string>
+
     <!-- Misc labels -->
     <string name="label_no_vignettes">No Vignettes yet.\nClick on the + to get started!</string>
     <string name="label_empty_album">No Vignettes in this album yet.\nClick on the + to get started!</string>
     <string name="label_no_journal">No journal entry.</string>
     <string name="label_no_albums">Not in any albums yet.</string>
-    <string name="header_filter">Filter Vignettes</string>
     <string name="label_filter_placeholder">Filters coming soon!</string>
     <string name="label_no_candidates">No moments noticed yet today.\nCheck back later!</string>
     <string name="label_empty_scrapbook">No albums yet.\nClick on the + to get started!</string>
+    <string name="label_browse_all">Browse All Vignettes</string>
+    <string name="label_add_photo">Add Photo</string>
+    <string name="label_photo_added">Tap to change photo</string>
 
 </resources>
