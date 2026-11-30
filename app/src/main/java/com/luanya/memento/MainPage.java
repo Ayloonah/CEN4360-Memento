@@ -13,6 +13,7 @@ import android.widget.ImageButton;
 import android.widget.PopupMenu;
 import android.widget.TextView;
 
+import com.luanya.memento.data.MementoDatabase;
 import com.luanya.memento.ui.components.MementoToolbar;
 
 import java.util.List;
@@ -82,8 +83,7 @@ public class MainPage extends Fragment {
                 .addToBackStack(null).commit());
 
         // Load the vignette data into the recycler view
-        // Currently set to read sample data, but later will read actual user data
-        List<Vignette> vignettes = ReadSampleData.getVignettesData(inflatedView.getContext());
+        List<Vignette> vignettes = MementoDatabase.getInstance(inflatedView.getContext()).vignetteDAO().getAll();
         rv.setAdapter(new VignetteAdapter(vignettes));
 
         // Filter button listener

@@ -13,6 +13,7 @@ import android.widget.PopupMenu;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import com.luanya.memento.data.MementoDatabase;
 import com.luanya.memento.ui.components.MementoToolbar;
 
 import java.util.*;
@@ -103,8 +104,8 @@ public class VignetteFragment extends Fragment {
             menu.show();
         });
 
-        // find the vignette (sample data for now)
-        Vignette v = ReadSampleData.getVignette(inflatedView.getContext(), vignetteID);
+        // find the vignette
+        Vignette v = MementoDatabase.getInstance(inflatedView.getContext()).vignetteDAO().getById(vignetteID);
         if (v == null) {
             return inflatedView;
         }
@@ -125,9 +126,13 @@ public class VignetteFragment extends Fragment {
         date.setText(v.getFormattedDate());
         location.setText(v.getLocation());
 
-        // weather
-        String w = v.getWeather() + " · " + v.getTemp() + "°F";
-        weather.setText(w);
+        // weather (hide if there is none)
+        if (v.getWeather() != null) {
+            String w = v.getWeather() + " · " + v.getTemp() + "°F";
+            weather.setText(w);
+        } else {
+            weather.setVisibility(View.INVISIBLE);
+        }
 
         // star
         showFavorite(v.getIsFavorite());
@@ -172,7 +177,7 @@ public class VignetteFragment extends Fragment {
 
         // albums it's in, separated by commas (fallback text if none)
         List<String> names = new ArrayList<>();
-        for (Album a : ReadSampleData.getVignetteAlbums(inflatedView.getContext(), vignetteID)) {
+        for (Album a : MementoDatabase.getInstance(inflatedView.getContext()).albumVignetteDAO().getAlbumsForVignette(vignetteID)) {
             names.add(a.getName());
         }
         if (names.isEmpty()) {
