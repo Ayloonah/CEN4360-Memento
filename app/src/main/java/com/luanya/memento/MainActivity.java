@@ -20,7 +20,8 @@ public class MainActivity extends AppCompatActivity {
         EdgeToEdge.enable(this);
 
         // If we need to import the sample data, do it
-        SampleDataLoader.loadIfNeeded(this);
+        boolean isTest = true;
+        if (isTest) SampleDataLoader.loadIfNeeded(this);
 
         setContentView(R.layout.activity_main);
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
