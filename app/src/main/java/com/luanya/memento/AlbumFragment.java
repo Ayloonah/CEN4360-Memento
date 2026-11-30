@@ -2,6 +2,7 @@ package com.luanya.memento;
 
 import android.os.Bundle;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -21,9 +22,8 @@ import java.util.List;
 
 public class AlbumFragment extends Fragment {
     private static final String ARG_ALBUM_ID = "albumID";
-    private static final String ARG_ALBUM_NAME = "albumName";
     private int albumID;
-    private String albumName;
+    private Album album;
     private MementoToolbar tb;
     private TextView empty;
     private RecyclerView rv;
@@ -33,11 +33,10 @@ public class AlbumFragment extends Fragment {
         // Required empty public constructor
     }
 
-    public static AlbumFragment newInstance(int albumID, String albumName) {
+    public static AlbumFragment newInstance(int albumID) {
         AlbumFragment fragment = new AlbumFragment();
         Bundle args = new Bundle();
         args.putInt(ARG_ALBUM_ID, albumID);
-        args.putString(ARG_ALBUM_NAME, albumName);
         fragment.setArguments(args);
         return fragment;
     }
@@ -47,7 +46,6 @@ public class AlbumFragment extends Fragment {
         super.onCreate(savedInstanceState);
         if (getArguments() != null) {
             albumID = getArguments().getInt(ARG_ALBUM_ID);
-            albumName = getArguments().getString(ARG_ALBUM_NAME);
         }
     }
 
@@ -56,6 +54,9 @@ public class AlbumFragment extends Fragment {
                              Bundle savedInstanceState) {
         // Inflate the view
         View inflatedView = inflater.inflate(R.layout.fragment_album, container, false);
+
+        // Grab album
+        album = MementoDatabase.getInstance(inflatedView.getContext()).albumDAO().getById(albumID);
 
         // Grab resources
         tb = inflatedView.findViewById(R.id.albumDetailToolbar);
@@ -69,11 +70,16 @@ public class AlbumFragment extends Fragment {
         tb.setToolbarLeftButtonDesc(R.string.icon_back);
         tb.setToolbarRightButton(R.drawable.icon_menu);
         tb.setToolbarRightButtonDesc(R.string.icon_menu);
-        tb.setToolbarTitle(albumName);
 
         // Set the toolbar's left button listener
         tb.setToolbarLeftButtonOnClick(view -> getParentFragmentManager()
                 .popBackStack());
+
+        // If the album isn't null, set toolbar title
+        if (album == null) {
+            return inflatedView;
+        }
+        tb.setToolbarTitle(album.getName());
 
         // Set the toolbar's right button listener
         tb.setToolbarRightButtonOnClick(view -> {
@@ -81,18 +87,31 @@ public class AlbumFragment extends Fragment {
             menu.inflate(R.menu.menu_album_options);
 
             // Set the menu on item selected listener
-            // Temporarily toasts, will implement later
             menu.setOnMenuItemClickListener(menuItem -> {
                 Toast toast = new Toast(requireContext());
 
+                // If album_edit
                 if (menuItem.getItemId() == R.id.album_edit) {
-                    toast.setText("Implement edit album name!");
-                } else { // If album_delete
-                    toast.setText("Implement delete album!");
-                }
 
-                toast.setDuration(Toast.LENGTH_LONG);
-                toast.show();
+                    // Update album name to new user defined name
+                    toast.setText("Implement edit album name!");
+                    toast.setDuration(Toast.LENGTH_LONG);
+                    toast.show();
+                } else { // If album_delete
+                    new AlertDialog.Builder(requireContext())
+                            .setTitle(R.string.dialog_album_delete_title)
+                            .setMessage(R.string.dialog_album_delete)
+                            // Delete the album
+                            .setPositiveButton(R.string.button_delete, (dialog, which) -> {
+                                MementoDatabase.getInstance(requireContext()).albumDAO().delete(album);
+                                Toast.makeText(requireContext(), R.string.toast_album_deleted, Toast.LENGTH_LONG).show();
+                                getParentFragmentManager().popBackStack();
+                            })
+
+                            // Cancel the deletion
+                            .setNegativeButton(R.string.button_cancel, null)
+                            .show();
+                }
 
                 return true;
             });
