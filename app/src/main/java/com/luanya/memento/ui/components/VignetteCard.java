@@ -114,6 +114,10 @@ public class VignetteCard extends ConstraintLayout {
 
     // Set vignette weather
     public void setVignetteWeather(String weather) {
+        if (weather == null || weather.isEmpty()) {
+            vignetteWeather.setVisibility(View.INVISIBLE);
+            return;
+        }
         vignetteWeather.setText(weather);
         vignetteWeather.setVisibility(View.VISIBLE);
     }

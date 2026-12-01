@@ -126,12 +126,10 @@ public class VignetteFragment extends Fragment {
         date.setText(v.getFormattedDate());
         location.setText(v.getLocation());
 
-        // weather (hide if there is none)
-        if (v.getWeather() != null) {
+        // weather (hidden by default)
+        if (v.getWeather() != null && !v.getWeather().isEmpty()) {
             String w = v.getWeather() + " · " + v.getTemp() + "°F";
             weather.setText(w);
-        } else {
-            weather.setVisibility(View.INVISIBLE);
         }
 
         // star

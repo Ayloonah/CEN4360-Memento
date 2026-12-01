@@ -13,7 +13,6 @@ import android.view.ViewGroup;
 import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.PopupMenu;
-import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -160,8 +159,7 @@ public class AlbumFragment extends Fragment {
         });
 
         // Load the album's vignettes into the recycler view
-        List<Vignette> vignettes = MementoDatabase.getInstance(inflatedView.getContext()).albumVignetteDAO().getVignettesInAlbum(albumID);
-        rv.setAdapter(new VignetteAdapter(vignettes));
+        loadVignettes();
 
         // Add button menu and listener
         add.setOnClickListener(view -> {
@@ -189,13 +187,53 @@ public class AlbumFragment extends Fragment {
             menu.show();
         });
 
+        return inflatedView;
+    }
+
+    // Popup menu on long press
+    private void showVignetteOnLongPress(Vignette v, Album a, View view) {
+        PopupMenu menu = new PopupMenu(getContext(), view);
+        menu.inflate(R.menu.menu_delete_from_album);
+
+        // Set the menu on item selected listener
+        menu.setOnMenuItemClickListener(menuItem -> {
+
+            // Menu only has one item, so when it's selected, show dialog
+            confirmRemove(v, a);
+            return true;
+        });
+
+        menu.show();
+    }
+
+    // Dialog box to confirm Vignette removal from album
+    private void confirmRemove(Vignette v, Album a) {
+        String message = "Are you sure you wish to remove " + v.getTitle() + " from " + a.getName() + "?";
+
+        new AlertDialog.Builder(requireContext())
+                .setTitle(R.string.dialog_remove_from_album_title)
+                .setMessage(message)
+                .setPositiveButton(R.string.button_remove, (dialog, which) -> {
+                    MementoDatabase.getInstance(requireContext()).albumVignetteDAO().removeFromAlbum(a.getId(), v.getId());
+                    Toast.makeText(requireContext(), R.string.toast_vignette_removed_from_album, Toast.LENGTH_LONG).show();
+                    loadVignettes();
+                })
+
+                // Cancel the deletion
+                .setNegativeButton(R.string.button_cancel, null)
+                .show();
+    }
+
+    // Load Vignettes list
+    private void loadVignettes() {
+        List<Vignette> vignettes = MementoDatabase.getInstance(requireContext()).albumVignetteDAO().getVignettesInAlbum(albumID);
+        rv.setAdapter(new VignetteAdapter(vignettes, (vignette, view) -> showVignetteOnLongPress(vignette, album, view)));
+
         // If there are vignettes, hide the empty label
         if (!vignettes.isEmpty()) {
             empty.setVisibility(View.GONE);
         } else {
             empty.setVisibility(View.VISIBLE);
         }
-
-        return inflatedView;
     }
 }

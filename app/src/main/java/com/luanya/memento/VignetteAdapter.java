@@ -5,6 +5,7 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.fragment.app.FragmentActivity;
 
+import com.luanya.memento.data.MementoDatabase;
 import com.luanya.memento.ui.components.VignetteCard;
 
 import java.util.*;
@@ -12,9 +13,19 @@ import java.util.*;
 public class VignetteAdapter extends RecyclerView.Adapter<VignetteAdapter.VignetteViewHolder> {
 
     private List<Vignette> vignettes;
+    private OnVignetteLongPressListener listener;
+
+    public interface OnVignetteLongPressListener {
+        void onVignetteLongPress(Vignette vignette, View view);
+    }
 
     public VignetteAdapter(List<Vignette> vignettes) {
         this.vignettes = vignettes;
+    }
+
+    public VignetteAdapter(List<Vignette> vignettes, OnVignetteLongPressListener listener) {
+        this.vignettes = vignettes;
+        this.listener = listener;
     }
 
     // Holds a single vignette
@@ -41,17 +52,19 @@ public class VignetteAdapter extends RecyclerView.Adapter<VignetteAdapter.Vignet
         // Grab the vignette's contents
         Vignette v = vignettes.get(position);
 
-        // Create weather string
-        String weather = v.getWeather() + " · " + v.getTemp() + "°F";
-
         // Set the card's views to match the vignette's contents
         holder.card.setVignetteTitle(v.getTitle());
         holder.card.setVignetteDate(v.getFormattedDate());
         holder.card.setVignetteLocation(v.getLocation());
-        holder.card.setVignetteWeather(weather);
         holder.card.setVignetteFavorite(v.getIsFavorite());
         holder.card.setVignetteImage(ReadSampleData.loadImage(
                 holder.itemView.getContext(), v.getImagePath()));
+        if (v.getWeather() != null && !v.getWeather().isEmpty()) {
+            String w = v.getWeather() + " · " + v.getTemp() + "°F";
+            holder.card.setVignetteWeather(w);
+        } else {
+            holder.card.setVignetteWeather(v.getWeather());
+        }
 
         // For mood, use the proper resource based on mood value
         switch (v.getMood()) {
@@ -77,10 +90,11 @@ public class VignetteAdapter extends RecyclerView.Adapter<VignetteAdapter.Vignet
         }
 
         // Tapping the star switches it between filled and empty
-        // Only changes what's on screen for now, will properly implement later
+        // Also updates vignette's favorite status
         holder.card.setVignetteFavOnClickListener(view -> {
             v.setIsFavorite(!v.getIsFavorite());
             holder.card.setVignetteFavorite(v.getIsFavorite());
+            MementoDatabase.getInstance(holder.itemView.getContext()).vignetteDAO().update(v);
         });
 
         // Tapping a vignette opens its details
@@ -88,6 +102,14 @@ public class VignetteAdapter extends RecyclerView.Adapter<VignetteAdapter.Vignet
                 .getSupportFragmentManager().beginTransaction()
                 .replace(R.id.fragment, VignetteFragment.newInstance(v.getId()), null)
                 .addToBackStack(null).commit());
+
+        // If listener not null, set it up
+        if (listener != null) {
+            holder.card.setOnLongClickListener(view -> {
+                listener.onVignetteLongPress(v, view);
+                return true;
+            });
+        }
     }
 
     @Override
