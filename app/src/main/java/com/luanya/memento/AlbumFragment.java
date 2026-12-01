@@ -168,19 +168,14 @@ public class AlbumFragment extends Fragment {
 
             // Set the menu on item selected listener
             menu.setOnMenuItemClickListener(menuItem -> {
-                // Will eventually have an alert dialog window with a list of Vignettes to choose from
-                // Toast for now
+                // Dialog window with a list of Vignettes to choose from
                 if (menuItem.getItemId() == R.id.existing_vignette_add) {
-                    Toast toast = new Toast(requireContext());
-                    toast.setText("Implement choose from existing Vignettes!");
-                    toast.setDuration(Toast.LENGTH_LONG);
-                    toast.show();
+                    addExistingVignettes(album);
                 } else { // If new_vignette_to_album, navigates to CreateVignette
                     getParentFragmentManager().beginTransaction()
                             .replace(R.id.fragment, CreateVignette.newInstance(true, albumID), null)
                             .addToBackStack(null).commit();
                 }
-
                 return true;
             });
 
@@ -235,5 +230,49 @@ public class AlbumFragment extends Fragment {
         } else {
             empty.setVisibility(View.VISIBLE);
         }
+    }
+
+    // Add existing vignettes to album
+    private void addExistingVignettes(Album a) {
+        // Grab list of all vignettes and list of vignettes in this album
+        List<Vignette> vignettes = MementoDatabase.getInstance(requireContext()).vignetteDAO().getAll();
+        List<Vignette> vignettesInAlbum = MementoDatabase.getInstance(requireContext()).albumVignetteDAO().getVignettesInAlbum(albumID);
+
+        // Remove vignettesInAlbum from vignettes
+        for (Vignette v : vignettesInAlbum) {
+            int id = v.getId();
+            vignettes.removeIf(vv -> id == vv.getId());
+        }
+
+        // If no Vignettes not in album, toast
+        if (vignettes.isEmpty()) {
+            Toast.makeText(requireContext(), R.string.toast_all_vignettes_in_album, Toast.LENGTH_LONG).show();
+            return;
+        }
+
+        // Otherwise, multi choice dialog to let user choose which vignettes to add
+        String[] titles = new String[vignettes.size()];
+        for (int i = 0; i< vignettes.size(); i++) {
+            titles[i] = vignettes.get(i).getTitle();
+        }
+        boolean[] choices = new boolean[vignettes.size()];
+        new AlertDialog.Builder(requireContext())
+                .setMultiChoiceItems(titles, choices, (dialog, which, isChecked) -> {
+                    choices[which] = isChecked;
+                })
+                .setTitle(R.string.dialog_album_add_existing)
+                .setPositiveButton(R.string.button_add, (dialog, which) -> {
+                    int count = 0;
+                    for (int i = 0; i < choices.length; i++) {
+                        if (choices[i]) {
+                            MementoDatabase.getInstance(requireContext()).albumVignetteDAO().addToAlbum(a.getId(), vignettes.get(i).getId());
+                            count++;
+                        }
+                    }
+                    if (count > 0) Toast.makeText(requireContext(), R.string.toast_vignette_added_to_album, Toast.LENGTH_LONG).show();
+                    loadVignettes();
+                })
+                .setNegativeButton(R.string.button_cancel, null)
+                .show();
     }
 }
