@@ -150,6 +150,7 @@
     <string name="dialog_album_rename">Enter the new album name here:</string>
     <string name="dialog_remove_from_album_title">Remove Vignette From Album?</string>
     <string name="dialog_album_add_existing">Which Vignettes would you like to add?</string>
+    <string name="dialog_vignette_add_to_album">Which albums would you like to add the Vignette to?</string>
 
     <!-- Error handling -->
     <string name="error_album_name_taken">An album with that name already exists.</string>
@@ -172,6 +173,7 @@
     <string name="toast_vignette_removed_from_album">Vignette was removed from album</string>
     <string name="toast_all_vignettes_in_album">All your Vignettes are already in this album</string>
     <string name="toast_vignette_added_to_album">Vignettes were added to album</string>
+    <string name="toast_no_albums">No albums yet</string>
 
     <!-- Buttons -->
     <string name="button_save">Save</string>
@@ -184,6 +186,8 @@
     <string name="button_ok">OK</string>
     <string name="button_rename">Rename</string>
     <string name="button_add">Add</string>
+    <string name="button_add_albums">Add to album(s)</string>
+    <string name="button_add_albums_count">Albums (%d)</string>
 
     <!-- Misc labels -->
     <string name="label_no_vignettes">No Vignettes yet.\nClick on the + to get started!</string>
