@@ -121,8 +121,9 @@
     <string name="menu_add_candidate">Add Vignette from Candidates</string>
     <string name="menu_add_existing_vignette">Add from existing Vignettes</string>
     <string name="menu_add_new_to_album">Add new Vignette to album</string>
-    <string name="menu_vignette_edit">Edit vignette</string>
-    <string name="menu_vignette_delete">Delete this vignette</string>
+    <string name="menu_vignette_edit">Edit Vignette</string>
+    <string name="menu_vignette_delete">Delete this Vignette</string>
+    <string name="menu_remove_from_album">Remove Vignette from album</string>
 
     <!-- Dialog boxes -->
     <string name="dialog_album_delete">Are you sure you wish to delete this album?</string>
@@ -131,6 +132,7 @@
     <string name="dialog_vignette_saved">Vignette saved</string>
     <string name="dialog_album_rename_title">Rename Album</string>
     <string name="dialog_album_rename">Enter the new album name here:</string>
+    <string name="dialog_remove_from_album_title">Remove Vignette From Album?</string>
 
     <!-- Error handling -->
     <string name="error_album_name_taken">An album with that name already exists.</string>
@@ -147,9 +149,10 @@
     <string name="toast_vignette_missing">Vignette not found</string>
     <string name="toast_photo_failed">Couldn\'t add photo</string>
     <string name="toast_vignette_saved">Vignette saved</string>
-    <string name="toast_vignette_save_failed">Couldn\'t save your vignette. Please try again.</string>
+    <string name="toast_vignette_save_failed">Couldn\'t save your Vignette. Please try again.</string>
     <string name="toast_album_deleted">Album deleted</string>
     <string name="toast_album_renamed">New album name saved</string>
+    <string name="toast_vignette_removed_from_album">Vignette was removed from album</string>
 
     <!-- Buttons -->
     <string name="button_save">Save</string>
@@ -157,6 +160,7 @@
     <string name="button_clear">Clear</string>
     <string name="button_create">Create</string>
     <string name="button_delete">Delete</string>
+    <string name="button_remove">Remove</string>
     <string name="button_cancel">Cancel</string>
     <string name="button_ok">OK</string>
     <string name="button_rename">Rename</string>
