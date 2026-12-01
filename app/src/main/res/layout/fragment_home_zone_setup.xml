@@ -97,9 +97,13 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
             android:clickable="true"
+            android:cursorVisible="true"
+            android:enabled="true"
             android:focusable="true"
-            android:minHeight="44dp"
-            android:text="@string/fields_exclude_default" />
+            android:focusableInTouchMode="true"
+            android:hint="@string/fields_exclude_default"
+            android:inputType="number"
+            android:minHeight="44dp" />
 
         <TextView
             android:id="@+id/textView_Skip"
