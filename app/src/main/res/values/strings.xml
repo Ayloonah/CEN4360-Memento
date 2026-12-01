@@ -1,5 +1,7 @@
 <resources>
     <string name="app_name">Memento</string>
+
+    <!-- Shared Preferences -->
     <string name="app_shared_prefs">memento_prefs</string>
     <string name="prefs_setUpComplete">setUpComplete</string>
     <string name="prefs_location">location</string>
@@ -11,6 +13,9 @@
     <string name="prefs_home_lat">home_latitude</string>
     <string name="prefs_home_long">home_longitude</string>
     <string name="prefs_radius_value">radius_value</string>
+    <string name="prefs_notifs">notifications</string>
+    <string name="prefs_reminder">reminder</string>
+    <string name="prefs_freq">frequency</string>
 
     <!-- Content descriptions -->
     <string name="icon_back">Navigate back</string>
