@@ -227,7 +227,11 @@
                     android:layout_width="110dp"
                     android:layout_height="40dp"
                     android:clickable="true"
+                    android:cursorVisible="true"
+                    android:enabled="true"
                     android:focusable="true"
+                    android:focusableInTouchMode="true"
+                    android:inputType="time"
                     android:text="@string/fields_reminder_default"
                     app:drawableEndCompat="@drawable/icon_down"
                     app:drawableTint="@color/mem_toolbar" />
@@ -263,25 +267,6 @@
             </LinearLayout>
 
             <!-- theme -->
-            <TextView
-                android:id="@+id/textView_settings_theme"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:text="@string/fields_theme"
-                android:textAppearance="@style/Memento.Subtitle" />
-
-            <TextView
-                android:id="@+id/field_settings_theme"
-                style="@style/Memento.Input"
-                android:layout_width="match_parent"
-                android:layout_height="40dp"
-                android:layout_marginTop="6dp"
-                android:clickable="true"
-                android:focusable="true"
-                android:text="@string/fields_theme_default"
-                app:drawableEndCompat="@drawable/icon_down"
-                app:drawableTint="@color/mem_toolbar" />
 
         </LinearLayout>
     </ScrollView>
