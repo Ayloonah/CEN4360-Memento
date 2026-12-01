@@ -1,14 +1,14 @@
 package com.luanya.memento;
 
+import android.content.SharedPreferences;
 import android.os.Bundle;
-import android.widget.ImageButton;
-import android.widget.TextView;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.fragment.app.FragmentManager;
 
 import com.luanya.memento.data.SampleDataLoader;
 
@@ -29,5 +29,15 @@ public class MainActivity extends AppCompatActivity {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
+
+        SharedPreferences prefs = getSharedPreferences("AppPrefs", MODE_PRIVATE);
+        boolean setUpComplete = prefs.getBoolean("setUpComplete", false);
+
+        if(setUpComplete) {
+            FragmentManager fm = getSupportFragmentManager();
+            fm.beginTransaction()
+                    .replace(R.id.fragment, new MainPage())
+                    .commit();
+        }
     }
 }
