@@ -33,7 +33,7 @@ public class MainActivity extends AppCompatActivity {
         SharedPreferences prefs = getSharedPreferences("AppPrefs", MODE_PRIVATE);
         boolean setUpComplete = prefs.getBoolean("setUpComplete", false);
 
-        if(setUpComplete) {
+        if(setUpComplete && savedInstanceState == null) {
             FragmentManager fm = getSupportFragmentManager();
             fm.beginTransaction()
                     .replace(R.id.fragment, new MainPage())
