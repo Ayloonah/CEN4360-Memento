@@ -30,8 +30,8 @@ public class MainActivity extends AppCompatActivity {
             return insets;
         });
 
-        SharedPreferences prefs = getSharedPreferences("AppPrefs", MODE_PRIVATE);
-        boolean setUpComplete = prefs.getBoolean("setUpComplete", false);
+        SharedPreferences prefs = getSharedPreferences(getString(R.string.app_shared_prefs), MODE_PRIVATE);
+        boolean setUpComplete = prefs.getBoolean(getString(R.string.prefs_setUpComplete), false);
 
         if(setUpComplete && savedInstanceState == null) {
             FragmentManager fm = getSupportFragmentManager();

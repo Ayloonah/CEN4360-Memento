@@ -1,5 +1,16 @@
 <resources>
     <string name="app_name">Memento</string>
+    <string name="app_shared_prefs">memento_prefs</string>
+    <string name="prefs_setUpComplete">setUpComplete</string>
+    <string name="prefs_location">location</string>
+    <string name="prefs_weather">weather</string>
+    <string name="prefs_mood">mood</string>
+    <string name="prefs_activity">activity</string>
+    <string name="prefs_home_zone">home</string>
+    <string name="prefs_radius">radius</string>
+    <string name="prefs_home_lat">home_latitude</string>
+    <string name="prefs_home_long">home_longitude</string>
+    <string name="prefs_radius_value">radius_value</string>
 
     <!-- Content descriptions -->
     <string name="icon_back">Navigate back</string>
@@ -69,8 +80,8 @@
     <string name="fields_track_activity">Track Activity</string>
     <string name="fields_home">Home Zone</string>
     <string name="fields_home_default">Set Home Location</string>
-    <string name="fields_exclude">Exclusion Radius</string>
-    <string name="fields_exclude_default">1 mile</string>
+    <string name="fields_exclude">Exclusion Radius (Miles)</string>
+    <string name="fields_exclude_default">Enter number of miles</string>
     <string name="fields_notifications">Notifications</string>
     <string name="fields_enable_notifications">Enable Notifications</string>
     <string name="fields_reminder">Reminder Time</string>
@@ -197,5 +208,7 @@
         <item>Windy</item>
         <item>Snowy</item>
     </string-array>
+    <!-- TODO: Remove or change this placeholder text -->
+    <string name="hello_blank_fragment">Hello blank fragment</string>
 
 </resources>
