@@ -1,5 +1,7 @@
 package com.luanya.memento;
 
+import android.content.Context;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 
 import androidx.fragment.app.Fragment;
@@ -25,7 +27,6 @@ public class HomeZoneSetup extends Fragment {
 
 
     public HomeZoneSetup() {
-        // Required empty public constructor
     }
 
     public static HomeZoneSetup newInstance(String param1, String param2) {
@@ -83,8 +84,11 @@ public class HomeZoneSetup extends Fragment {
             fm.beginTransaction().replace(R.id.fragment, MainPage.class, null).commit();
         });
 
-        //Set the start on click listener
+        // Set the start on click listener
         start.setOnClickListener(view -> {
+            SharedPreferences prefs = requireActivity().getSharedPreferences("AppPrefs", Context.MODE_PRIVATE);
+            prefs.edit().putBoolean("setUpComplete", true).apply();
+
             FragmentManager fm = getParentFragmentManager();
             fm.popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE);
             fm.beginTransaction().replace(R.id.fragment, MainPage.class, null).commit();
