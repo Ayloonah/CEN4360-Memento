@@ -28,7 +28,7 @@ public class Settings extends Fragment {
     private TextView home;
     private TextView exclude;
     private SwitchCompat notifications;
-    private Spinner reminder;
+    private TextView reminder;
     private TextView frequency;
     private TextView theme;
     private SwitchCompat location;
