@@ -10,6 +10,7 @@ import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.*;
 import android.widget.ArrayAdapter;
+import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.Spinner;
@@ -33,8 +34,9 @@ import java.time.format.DateTimeFormatter;
 import java.util.*;
 
 // create a vignette screen (design page 9)
-// saves to room as a new vignette (and adds it to the album if opened from one)
+// saves to room as a new vignette
 // also edits an existing vignette when opened with editInstance(id)
+// Also allows user to add vignette to albums
 public class CreateVignette extends Fragment {
 
     // keys for prefilling from a candidate
@@ -58,6 +60,7 @@ public class CreateVignette extends Fragment {
     private static final String STATE_TEMP = "stateTemp";
     private static final String STATE_MOOD = "stateMood";
     private static final String STATE_PHOTO = "statePhoto";
+    private static final String STATE_ALBUM = "stateAlbum";
     private static final String STATE_TITLE_ERROR = "stateTitleError";
 
     private static final DateTimeFormatter FIELD_FORMAT =
@@ -87,6 +90,9 @@ public class CreateVignette extends Fragment {
     private int albumID = -1; // -1 when it's not in an album
     private int editID = -1; // -1 when making a new vignette
     private Vignette editing = null; // the vignette being edited (null when making a new one)
+    private HashSet<Integer> albumsCurr = new HashSet<>();
+    private HashSet<Integer> albumsSelected = new HashSet<>();
+    private Button albumsButton;
 
     // opens android's photo picker and copies the picked photo into app storage
     private final ActivityResultLauncher<PickVisualMediaRequest> photoPicker =
@@ -154,6 +160,7 @@ public class CreateVignette extends Fragment {
         weatherField = inflatedView.findViewById(R.id.weatherField);
         photoLabel = inflatedView.findViewById(R.id.photoLabel);
         photoIcon = inflatedView.findViewById(R.id.photoIcon);
+        albumsButton = inflatedView.findViewById(R.id.addAlbumsButton);
 
         // back arrow goes back
         tb.setToolbarLeftButtonOnClick(view -> goBack());
@@ -177,6 +184,7 @@ public class CreateVignette extends Fragment {
                 .setOnClickListener(view -> togglePhoto(view.getContext()));
         dateTimeField.setOnClickListener(view -> pickDateTime(view.getContext()));
         weatherField.setOnClickListener(view -> pickWeather(view.getContext()));
+        albumsButton.setOnClickListener(view -> setAlbums(view.getContext()));
         inflatedView.findViewById(R.id.saveButton)
                 .setOnClickListener(view -> save(view.getContext()));
 
@@ -198,6 +206,12 @@ public class CreateVignette extends Fragment {
             }
         });
 
+        // Check if Vignette is create from an album, and if so, adds album ID to set
+        if (isInAlbum) {
+            albumsSelected.add(albumID);
+            updateAlbumsButton();
+        }
+
         applyCandidateArguments();
         applyEditVignette(inflatedView.getContext());
         restoreState(inflatedView.getContext(), savedInstanceState);
@@ -215,6 +229,7 @@ public class CreateVignette extends Fragment {
         outState.putInt(STATE_TEMP, selectedTemp);
         outState.putInt(STATE_MOOD, selectedMood);
         outState.putString(STATE_PHOTO, photoPath);
+        outState.putIntegerArrayList(STATE_ALBUM, new ArrayList<>(albumsSelected));
         outState.putBoolean(STATE_TITLE_ERROR,
                 titleError != null && titleError.getVisibility() == View.VISIBLE);
     }
@@ -234,6 +249,12 @@ public class CreateVignette extends Fragment {
         setWeather(saved.getString(STATE_WEATHER), saved.getInt(STATE_TEMP, 0));
         selectMood(saved.getInt(STATE_MOOD, 0));
         setPhoto(context, saved.getString(STATE_PHOTO));
+
+        List<Integer> albums = saved.getIntegerArrayList(STATE_ALBUM);
+        albumsSelected.clear();
+        if (albums != null)
+            albumsSelected.addAll(albums);
+        updateAlbumsButton();
 
         if (saved.getBoolean(STATE_TITLE_ERROR, false)) {
             showTitleError();
@@ -287,6 +308,15 @@ public class CreateVignette extends Fragment {
         locationInput.setText(editing.getLocation());
         journalInput.setText(editing.getJournalEntry());
         selectedDateTime = LocalDateTime.parse(editing.getDate(), DateTimeFormatter.ISO_LOCAL_DATE_TIME);
+
+        List<Album> currAlbums = MementoDatabase.getInstance(context).albumVignetteDAO().getAlbumsForVignette(editID);
+        if (!currAlbums.isEmpty()) {
+            for (Album a : currAlbums) {
+                albumsCurr.add(a.getId());
+                albumsSelected.add(a.getId());
+            }
+            updateAlbumsButton();
+        }
 
         if (!editing.getWeather().isEmpty()) {
             setWeather(editing.getWeather(), editing.getTemp());
@@ -389,6 +419,57 @@ public class CreateVignette extends Fragment {
             String w = weather + " · " + temp + "°F";
             weatherField.setText(w);
         }
+    }
+
+    // Select albums the Vignette belongs to
+    private void setAlbums(Context context) {
+        // Grab list of all albums
+        List<Album> albums = MementoDatabase.getInstance(requireContext()).albumDAO().getAll();
+
+        // If there are no albums yet, Toast and return
+        if (albums.isEmpty()) {
+            Toast.makeText(requireContext(), R.string.toast_no_albums, Toast.LENGTH_LONG).show();
+            return;
+        }
+
+        // Mark the album IDs the Vignette is already in as checked
+        boolean[] choices = new boolean[albums.size()];
+        if (!albumsSelected.isEmpty()) {
+            for (int i = 0; i < albums.size(); i++) {
+                int id = albums.get(i).getId();
+                if (albumsSelected.contains(id)) {
+                    choices[i] = true;
+                }
+            }
+        }
+
+        // Multi choice dialog to let user choose which albums to add Vignette to
+        String[] names = new String[albums.size()];
+        for (int i = 0; i < albums.size(); i++) {
+            names[i] = albums.get(i).getName();
+        }
+        new AlertDialog.Builder(requireContext())
+                .setMultiChoiceItems(names, choices, (dialog, which, isChecked) -> {
+                    choices[which] = isChecked;
+                })
+                .setTitle(R.string.dialog_vignette_add_to_album)
+                .setPositiveButton(R.string.button_done, (dialog, which) -> {
+                    for (int i = 0; i < choices.length; i++) {
+                        if (choices[i]) {
+                            albumsSelected.add(albums.get(i).getId());
+                        } else albumsSelected.remove(albums.get(i).getId());
+                    }
+                    updateAlbumsButton();
+                })
+                .setNegativeButton(R.string.button_cancel, null)
+                .show();
+    }
+
+    private void updateAlbumsButton() {
+        if (!albumsSelected.isEmpty())
+            albumsButton.setText(getString(R.string.button_add_albums_count, albumsSelected.size()));
+        else
+            albumsButton.setText(R.string.button_add_albums);
     }
 
     // make the picked face pop and fade out the rest
@@ -494,6 +575,11 @@ public class CreateVignette extends Fragment {
             // editing just updates the existing vignette
             if (editing != null) {
                 db.vignetteDAO().update(vignette);
+                for (Integer albumId : albumsSelected)
+                    if (!albumsCurr.contains(albumId)) db.albumVignetteDAO().addToAlbum(albumId, editing.getId());
+                for (Integer albumId : albumsCurr)
+                    if (!albumsSelected.contains(albumId)) db.albumVignetteDAO().removeFromAlbum(albumId, editing.getId());
+
                 Toast.makeText(context, R.string.toast_vignette_updated, Toast.LENGTH_SHORT).show();
                 goBack();
                 return;
@@ -501,10 +587,8 @@ public class CreateVignette extends Fragment {
 
             int newId = (int) db.vignetteDAO().insert(vignette);
 
-            // opened from an album so put it in that album too
-            if (isInAlbum && albumID != -1) {
-                db.albumVignetteDAO().addToAlbum(albumID, newId);
-            }
+            for (Integer albumId : albumsSelected)
+                db.albumVignetteDAO().addToAlbum(albumId, newId);
 
             Toast.makeText(context, R.string.toast_vignette_saved, Toast.LENGTH_SHORT).show();
             goBack();
