@@ -14,8 +14,10 @@
     <string name="prefs_home_long">home_longitude</string>
     <string name="prefs_radius_value">radius_value</string>
     <string name="prefs_notifs">notifications</string>
-    <string name="prefs_reminder">reminder</string>
+    <string name="prefs_reminder_hour">reminder_hour</string>
+    <string name="prefs_reminder_minute">reminder_minute</string>
     <string name="prefs_freq">frequency</string>
+    <string name="prefs_freq_day">frequency_day</string>
 
     <!-- Content descriptions -->
     <string name="icon_back">Navigate back</string>
@@ -93,6 +95,7 @@
     <string name="fields_reminder_default">8:00 PM</string>
     <string name="fields_frequency">Notification Frequency</string>
     <string name="fields_frequency_default">Daily</string>
+    <string name="fields_frequency_weekly">Weekly (%s)</string>
     <string name="fields_theme">Theme</string>
     <string name="fields_theme_default">Default</string>
     <string name="fields_album_name">Album Name *</string>
@@ -151,6 +154,8 @@
     <string name="dialog_remove_from_album_title">Remove Vignette From Album?</string>
     <string name="dialog_album_add_existing">Which Vignettes would you like to add?</string>
     <string name="dialog_vignette_add_to_album">Which albums would you like to add the Vignette to?</string>
+    <string name="dialog_select_frequency">Select your preferred reminder frequency:</string>
+    <string name="dialog_frequency_day">Select your preferred reminder day:</string>
 
     <!-- Error handling -->
     <string name="error_album_name_taken">An album with that name already exists.</string>
@@ -217,7 +222,20 @@
         <item>Windy</item>
         <item>Snowy</item>
     </string-array>
-    <!-- TODO: Remove or change this placeholder text -->
-    <string name="hello_blank_fragment">Hello blank fragment</string>
+    <string-array name="frequencies">
+        <item>Daily</item>
+        <item>Weekdays</item>
+        <item>Weekends</item>
+        <item>Weekly</item>
+    </string-array>
+    <string-array name="days_of_week">
+        <item>Monday</item>
+        <item>Tuesday</item>
+        <item>Wednesday</item>
+        <item>Thursday</item>
+        <item>Friday</item>
+        <item>Saturday</item>
+        <item>Sunday</item>
+    </string-array>
 
 </resources>

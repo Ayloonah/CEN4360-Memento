@@ -164,15 +164,15 @@
                 android:text="@string/fields_exclude"
                 android:textAppearance="@style/Memento.Subtitle" />
 
-            <TextView
+            <EditText
                 android:id="@+id/field_settings_exclude"
                 style="@style/Memento.Input"
                 android:layout_width="match_parent"
                 android:layout_height="40dp"
                 android:layout_marginTop="6dp"
-                android:clickable="true"
-                android:focusable="true"
-                android:text="@string/fields_exclude_default" />
+                android:inputType="number"
+                android:hint="@string/fields_exclude_default"
+                android:importantForAutofill="no" />
 
             <!-- notifications -->
             <TextView
@@ -224,14 +224,12 @@
                 <TextView
                     android:id="@+id/field_settings_reminder"
                     style="@style/Memento.Input"
-                    android:layout_width="110dp"
+                    android:layout_width="wrap_content"
+                    android:minWidth="110dp"
+                    android:maxLines="1"
                     android:layout_height="40dp"
                     android:clickable="true"
-                    android:cursorVisible="true"
-                    android:enabled="true"
                     android:focusable="true"
-                    android:focusableInTouchMode="true"
-                    android:inputType="time"
                     android:text="@string/fields_reminder_default"
                     app:drawableEndCompat="@drawable/icon_down"
                     app:drawableTint="@color/mem_toolbar" />
@@ -256,7 +254,9 @@
                 <TextView
                     android:id="@+id/field_settings_frequency"
                     style="@style/Memento.Input"
-                    android:layout_width="110dp"
+                    android:layout_width="wrap_content"
+                    android:minWidth="110dp"
+                    android:maxLines="1"
                     android:layout_height="40dp"
                     android:clickable="true"
                     android:focusable="true"
