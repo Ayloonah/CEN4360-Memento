@@ -3,6 +3,7 @@ package com.luanya.memento;
 import android.graphics.Bitmap;
 import android.os.Bundle;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 
 import android.view.LayoutInflater;
@@ -81,22 +82,36 @@ public class VignetteFragment extends Fragment {
         // back arrow goes back
         tb.setToolbarLeftButtonOnClick(view -> getParentFragmentManager().popBackStack());
 
-        // menu button (toasts for now like the album page)
+        // menu button
         tb.setToolbarRightButtonOnClick(view -> {
             PopupMenu menu = new PopupMenu(getContext(), view);
             menu.inflate(R.menu.menu_vignette_options);
 
             menu.setOnMenuItemClickListener(menuItem -> {
-                Toast toast = new Toast(requireContext());
 
                 if (menuItem.getItemId() == R.id.vignette_edit) {
-                    toast.setText("Implement edit vignette!");
+                    if (menuItem.getItemId() == R.id.vignette_edit) {
+                        getParentFragmentManager().beginTransaction()
+                                .replace(R.id.fragment, CreateVignette.editInstance(vignetteID), null)
+                                .addToBackStack(null)
+                                .commit();
+                    }
                 } else { // if vignette_delete
-                    toast.setText("Implement delete vignette!");
+                    new AlertDialog.Builder(requireContext())
+                            .setTitle(R.string.dialog_vignette_delete_title)
+                            .setMessage(R.string.dialog_vignette_delete)
+                            .setPositiveButton(R.string.button_delete, (dialog, which) -> {
+                                MementoDatabase db = MementoDatabase.getInstance(requireContext());
+                                Vignette toDelete = db.vignetteDAO().getById(vignetteID);
+                                if (toDelete != null) {
+                                    db.vignetteDAO().delete(toDelete);
+                                }
+                                Toast.makeText(requireContext(), R.string.toast_vignette_deleted, Toast.LENGTH_LONG).show();
+                                getParentFragmentManager().popBackStack();
+                            })
+                            .setNegativeButton(android.R.string.cancel, null)
+                            .show();
                 }
-
-                toast.setDuration(Toast.LENGTH_LONG);
-                toast.show();
 
                 return true;
             });
@@ -135,11 +150,11 @@ public class VignetteFragment extends Fragment {
         // star
         showFavorite(v.getIsFavorite());
 
-        // tapping the star switches it between filled and empty
-        // only a visual change for now, actual implementation will come later
+        // tapping the star switches it between filled and empty and saves it
         favorite.setOnClickListener(view -> {
             v.setIsFavorite(!v.getIsFavorite());
             showFavorite(v.getIsFavorite());
+            MementoDatabase.getInstance(view.getContext()).vignetteDAO().update(v);
         });
 
         // mood face in the same 1-5 order as the adapter
