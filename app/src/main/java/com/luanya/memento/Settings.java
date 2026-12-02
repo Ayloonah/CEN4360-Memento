@@ -1,5 +1,7 @@
 package com.luanya.memento;
 
+import androidx.appcompat.app.AlertDialog;
+import android.app.TimePickerDialog;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.Bundle;
@@ -12,15 +14,12 @@ import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.Spinner;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import com.luanya.memento.ui.components.MementoToolbar;
 
-import java.text.SimpleDateFormat;
+import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
-import java.util.Date;
 import java.util.Locale;
 
 public class Settings extends Fragment {
@@ -30,7 +29,6 @@ public class Settings extends Fragment {
     private SwitchCompat notifications;
     private TextView reminder;
     private TextView frequency;
-    private TextView theme;
     private SwitchCompat location;
     private SwitchCompat weather;
     private SwitchCompat mood;
@@ -40,8 +38,7 @@ public class Settings extends Fragment {
     }
 
     public static Settings newInstance() {
-        Settings fragment = new Settings();
-        return fragment;
+        return new Settings();
     }
 
     @Override
@@ -64,8 +61,7 @@ public class Settings extends Fragment {
         exclude = inflatedView.findViewById(R.id.field_settings_exclude);
         notifications = inflatedView.findViewById(R.id.switch_settings_notifications);
         reminder = inflatedView.findViewById(R.id.field_settings_reminder);
-        // frequency = inflatedView.findViewById(R.id.field_settings_frequency);
-        // theme = inflatedView.findViewById(R.id.field_settings_theme);
+        frequency = inflatedView.findViewById(R.id.field_settings_frequency);
 
         // Pre-Populate Fields with previously saved settings
         SharedPreferences prefs = requireContext().getSharedPreferences(getString(R.string.app_shared_prefs), Context.MODE_PRIVATE);
@@ -85,41 +81,49 @@ public class Settings extends Fragment {
             int miles = prefs.getInt(getString(R.string.prefs_radius_value), 0);
 
             if(miles != 0)
-                exclude.setText(Integer.toString(miles));
+                exclude.setText(String.valueOf(miles));
         }
 
         notifications.setChecked(prefs.getBoolean(getString(R.string.prefs_notifs), false));
 
-        long time = prefs.getLong(getString(R.string.prefs_reminder), 0);
-        Date date = new Date(time);
-        reminder.setText((new SimpleDateFormat("hh:mm a")).format(date));
+        int hour = prefs.getInt(getString(R.string.prefs_reminder_hour), 20);
+        int min = prefs.getInt(getString(R.string.prefs_reminder_minute), 0);
+        reminder.setText(LocalTime.of(hour, min).format(DateTimeFormatter.ofPattern("h:mm a", Locale.US)));
+
+        int frq = prefs.getInt(getString(R.string.prefs_freq), 0);
+        if (frq == 3) {
+            String[] days = getResources().getStringArray(R.array.days_of_week);
+            int day = prefs.getInt(getString(R.string.prefs_freq_day), 0);
+            frequency.setText(getString(R.string.fields_frequency_weekly, days[day].substring(0, 3)));
+        }  else {
+            String[] f = getResources().getStringArray(R.array.frequencies);
+            frequency.setText(f[frq]);
+        }
+        setNotifsFields(notifications.isChecked());
 
         // Interactivity for each field/button
         tb.setToolbarLeftButtonOnClick(view -> getParentFragmentManager()
                 .popBackStack());
 
         location.setOnClickListener(view -> {
-            //SharedPreferences prefs = requireActivity().getSharedPreferences(getString(R.string.app_shared_prefs), Context.MODE_PRIVATE);
             prefs.edit().putBoolean(getString(R.string.prefs_location), location.isChecked()).apply();
         });
 
         weather.setOnClickListener(view -> {
-            //SharedPreferences prefs = requireActivity().getSharedPreferences(getString(R.string.app_shared_prefs), Context.MODE_PRIVATE);
             prefs.edit().putBoolean(getString(R.string.prefs_weather), weather.isChecked()).apply();
         });
 
         mood.setOnClickListener(view -> {
-            //SharedPreferences prefs = requireActivity().getSharedPreferences(getString(R.string.app_shared_prefs), Context.MODE_PRIVATE);
             prefs.edit().putBoolean(getString(R.string.prefs_mood), mood.isChecked()).apply();
         });
 
         activity.setOnClickListener(view -> {
-            //SharedPreferences prefs = requireActivity().getSharedPreferences(getString(R.string.app_shared_prefs), Context.MODE_PRIVATE);
             prefs.edit().putBoolean(getString(R.string.prefs_activity), activity.isChecked()).apply();
         });
 
         notifications.setOnClickListener(view -> {
             prefs.edit().putBoolean(getString(R.string.prefs_notifs), notifications.isChecked()).apply();
+            setNotifsFields(notifications.isChecked());
         });
 
         home.setOnClickListener(view -> {
@@ -136,10 +140,9 @@ public class Settings extends Fragment {
                 if (!exclude.getText().isEmpty()) {
                     try {
                         int radius = Integer.parseInt(exclude.getText().toString());
-                        SharedPreferences prefs = requireActivity().getSharedPreferences(getString(R.string.app_shared_prefs), Context.MODE_PRIVATE);
                         prefs.edit().putBoolean(getString(R.string.prefs_radius), true).apply();
                         prefs.edit().putInt(getString(R.string.prefs_radius_value), radius).apply();
-                    } catch (NumberFormatException e) {}
+                    } catch (NumberFormatException ignored) {}
                 }
             }
 
@@ -150,29 +153,53 @@ public class Settings extends Fragment {
             public void onTextChanged(CharSequence s, int start, int before, int count) {}
         });
 
-        reminder.addTextChangedListener(new TextWatcher() {
-            @Override
-            public void afterTextChanged(Editable s) {
-                if (!exclude.getText().isEmpty()) {
-                    try {
-                        long millis = Long.parseLong(reminder.getText().toString());
-                        SharedPreferences prefs = requireActivity().getSharedPreferences(getString(R.string.app_shared_prefs), Context.MODE_PRIVATE);
-                        prefs.edit().putLong(getString(R.string.prefs_reminder), millis).apply();
-                    } catch (NumberFormatException e) {}
-                }
-            }
-
-            @Override
-            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
-
-            @Override
-            public void onTextChanged(CharSequence s, int start, int before, int count) {}
+        reminder.setOnClickListener(view -> {
+            int currHour = prefs.getInt(getString(R.string.prefs_reminder_hour), 20);
+            int currMin = prefs.getInt(getString(R.string.prefs_reminder_minute), 0);
+            new TimePickerDialog(requireContext(), (picker, hours, minutes) -> {
+                prefs.edit().putInt(getString(R.string.prefs_reminder_hour), hours).apply();
+                prefs.edit().putInt(getString(R.string.prefs_reminder_minute), minutes).apply();
+                reminder.setText(LocalTime.of(hours, minutes).format(DateTimeFormatter.ofPattern("h:mm a", Locale.US)));
+            }, currHour, currMin, false).show();
         });
 
-        /*frequency.setOnClickListener(view -> {
-
-        });*/
+        frequency.setOnClickListener(view -> {
+            int checkedIndex = prefs.getInt(getString(R.string.prefs_freq), 0);
+            String[] freqs = getResources().getStringArray(R.array.frequencies);
+            new AlertDialog.Builder(requireContext())
+                    .setTitle(R.string.dialog_select_frequency)
+                    .setSingleChoiceItems(freqs, checkedIndex, (dialog, which) -> {
+                        if (which == 3) {
+                            dialog.dismiss();
+                            String[] days = getResources().getStringArray(R.array.days_of_week);
+                            int index = prefs.getInt(getString(R.string.prefs_freq_day), 0);
+                            new AlertDialog.Builder(requireContext())
+                                    .setTitle(R.string.dialog_frequency_day)
+                                    .setSingleChoiceItems(days, index, (d, w) -> {
+                                        prefs.edit().putInt(getString(R.string.prefs_freq_day), w).apply();
+                                        prefs.edit().putInt(getString(R.string.prefs_freq), which).apply();
+                                        frequency.setText(getString(R.string.fields_frequency_weekly, days[w].substring(0, 3)));
+                                        d.dismiss();
+                                    })
+                                    .setNegativeButton(R.string.button_cancel, null)
+                                    .show();
+                        } else {
+                            prefs.edit().putInt(getString(R.string.prefs_freq), which).apply();
+                            frequency.setText(freqs[which]);
+                            dialog.dismiss();
+                        }
+                    })
+                    .setNegativeButton(R.string.button_cancel, null)
+                    .show();
+        });
 
         return inflatedView;
+    }
+
+    private void setNotifsFields(boolean active) {
+        reminder.setEnabled(active);
+        reminder.setAlpha(active ? 1f : 0.4f);
+        frequency.setEnabled(active);
+        frequency.setAlpha(active ? 1f : 0.4f);
     }
 }
