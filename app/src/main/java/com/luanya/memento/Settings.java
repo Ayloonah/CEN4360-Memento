@@ -1,5 +1,7 @@
 package com.luanya.memento;
 
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import android.app.TimePickerDialog;
 import android.content.Context;
@@ -194,6 +196,30 @@ public class Settings extends Fragment {
         });
 
         return inflatedView;
+    }
+
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+
+        getParentFragmentManager().setFragmentResultListener(
+                "locationResult",
+                getViewLifecycleOwner(),
+                (requestKey, result) -> {
+
+                    double latitude = result.getDouble("latitude");
+                    double longitude = result.getDouble("longitude");
+
+                    SharedPreferences prefs = requireActivity().getSharedPreferences(getString(R.string.app_shared_prefs), Context.MODE_PRIVATE);
+                    prefs.edit().putBoolean(getString(R.string.prefs_home_zone), true).apply();
+                    prefs.edit().putFloat(getString(R.string.prefs_home_lat), (float)latitude).apply();
+                    prefs.edit().putFloat(getString(R.string.prefs_home_long), (float)longitude).apply();
+
+                    home.setText(
+                            String.format(Locale.US, "%.6f, %.6f", latitude, longitude)
+                    );
+                }
+        );
     }
 
     private void setNotifsFields(boolean active) {
