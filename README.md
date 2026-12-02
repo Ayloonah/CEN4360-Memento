@@ -9,7 +9,7 @@ Memento is a privacy-conscious, context-aware journaling app designed to help us
 The long-term vision is for Memento to suggest potential moments from the user's day using contextual signals such as location, weather, activity, and elevation. For this version, the team focused on the journaling experience itself: creating, editing, organizing, and storing memories. Moment Candidates are simulated with sample data so the review flow can be demonstrated without live sensor detection.
  
 ## Features
-- Onboarding with a Home Zone setup screen, shown only on first launch
+- Onboarding, shown only on first launch, where the user picks what Memento may track and sets their Home Zone on a map
 - A main page listing all of the user's Vignettes, newest first
 - Vignette creation with a title, date and time, location, weather and temperature, mood, journal entry, and an optional photo from the device's photo picker
 - Editing existing Vignettes, including which albums they belong to
@@ -18,6 +18,7 @@ The long-term vision is for Memento to suggest potential moments from the user's
 - Album creation, renaming, and deletion (deleting an album keeps its Vignettes)
 - Adding new or existing Vignettes to an album, and removing them from it
 - Favorites for quickly revisiting meaningful Vignettes and albums
+- A Settings page to change what Memento may track (location, weather, mood, activity), move the Home Zone, set the exclusion radius, and choose the reflection reminder time and frequency (daily, weekdays, weekends, or a weekly day), with every change saved immediately
 - A review screen of simulated Moment Candidates that can be turned into Vignettes
 - Validation with clear error messages, such as required titles and album names, duplicate album names, and temperatures outside a believable range
 - Confirmation dialogs before anything is deleted, and short messages confirming each saved change
@@ -32,6 +33,7 @@ Memento keeps the user in control of what is stored:
 - A single Activity with Fragments for each screen
 - Room (SQLite) for Vignettes, albums, and the links between them
 - SharedPreferences for app settings and onboarding progress
+- Google Maps SDK for Android for picking the Home Zone
 - App-private file storage for photos, selected through the Android photo picker
 ## Project Structure
 - `app/src/main/java/com/luanya/memento/`: the screens (Fragments), their adapters, and the `Vignette` and `Album` entities
@@ -41,7 +43,7 @@ Memento keeps the user in control of what is stored:
 - `documentation/`: planning and design documentation
 ## Running the App
 1. Open the project in Android Studio.
-2. Run it on an emulator or device running Android API 37 or later.
+2. Run it on an emulator or device running Android API 37 or later. The Home Zone map needs an internet connection.
 3. To start with sample Vignettes and albums for testing, set `isTest` to `true` in `MainActivity` and clear the app's storage before launching. With `isTest` set to `false`, the app starts empty, the way a new user would see it.
 ## Project Specifications
 - Mobile application supporting both portrait and landscape orientation
@@ -52,9 +54,9 @@ Memento keeps the user in control of what is stored:
 ## Future Work
 These parts of the original vision were planned but are not part of this version:
 - Passive detection of Moment Candidates from location, weather, activity, motion, and elevation, using a rule-based Moment Score
-- Opt-in sensor permissions with clear explanations of how each type of data improves the experience
+- Requesting sensor permissions, with clear explanations of how each type of data improves the experience (the tracking choices in Settings are already saved)
 - Using the Home Zone so familiar locations are not treated as new based on location alone
-- Scheduled reflection notifications at user-selected days, times, and frequencies
+- Sending the scheduled reflection notifications (the reminder time and frequency can already be chosen in Settings)
 - Live weather context through Open-Meteo
 - Temporary handling of raw sensor data, deleted once it is no longer needed
 ## Potential Stretch Goals
